@@ -1,0 +1,4473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>環境・エネルギー規制トラッカー v5.2完全版（70件・最新規制追加）</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a4d3c;
+            --primary-light: #0f6b4f;
+            --accent: #ff6b35;
+            --accent-light: #ff8856;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #1a1a1a;
+            --text-light: #6c757d;
+            --border: #e0e0e0;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0;
+            font-weight: 700;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            display: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .controls {
+            background: var(--card-bg);
+            padding: 1.75rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(10,77,60,0.1);
+        }
+
+        .filter-section {
+            margin-bottom: 1.25rem;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 24px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            background: rgba(10,77,60,0.05);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .regulation-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--primary);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .regulation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 2px solid var(--bg);
+        }
+
+        .card-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            flex: 1;
+            line-height: 1.3;
+            color: var(--text);
+        }
+
+        .categories-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .category-badge {
+            padding: 0.375rem 0.875rem;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #e8f4fd 0%, #d0e8f7 100%);
+            color: var(--primary);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .section {
+            margin-bottom: 1.75rem;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-icon {
+            font-size: 1.25rem;
+        }
+
+        .summary-text {
+            font-size: 0.9375rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .list {
+            list-style: none;
+        }
+
+        .list-item {
+            padding: 0.75rem 1rem;
+            background: var(--bg);
+            border-left: 3px solid var(--primary);
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.9375rem;
+        }
+
+        .action-items {
+            background: linear-gradient(135deg, #fff8f0 0%, #fff5e8 100%);
+            border-left: 4px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.75rem;
+        }
+
+        .action-item {
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .action-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .action-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-title {
+            font-weight: 700;
+            font-size: 0.9375rem;
+            color: var(--text);
+        }
+
+        .priority-badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .priority-high { background: var(--danger); }
+        .priority-medium { background: var(--warning); color: var(--text); }
+        .priority-low { background: #6c757d; }
+
+        .action-description {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .description-list {
+            margin: 0.5rem 0 0 0;
+            padding-left: 1.5rem;
+            list-style-type: decimal;
+        }
+
+        .description-list li {
+            margin-bottom: 0.4rem;
+            line-height: 1.5;
+            padding-left: 0.25rem;
+        }
+
+        .description-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .action-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8125rem;
+            color: var(--text-light);
+        }
+
+        .timeline-event {
+            position: relative;
+            padding: 1rem 0 1rem 2rem;
+            border-left: 2px solid var(--border);
+        }
+
+        .timeline-event::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 1.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 0 3px var(--card-bg);
+        }
+
+        .timeline-event.past {
+            opacity: 0.5;
+        }
+
+        .timeline-event.past::before {
+            background: var(--text-light);
+        }
+
+        .timeline-event:last-child {
+            border-left: none;
+        }
+
+        .timeline-date {
+            font-size: 0.8125rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .update-item {
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 8px;
+            border-left: 3px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .update-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .severity-badge {
+            font-size: 0.6875rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+        }
+
+        .severity-high { background: var(--danger); }
+        .severity-medium { background: var(--warning); color: var(--text); }
+        .severity-low { background: #17a2b8; }
+
+        .update-title {
+            font-weight: 700;
+            font-size: 0.9375rem;
+            margin-bottom: 0.375rem;
+        }
+
+        .sources-section {
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+            padding: 1.25rem;
+            border-radius: 12px;
+            border-left: 4px solid #0066cc;
+        }
+
+        .source-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .source-link:hover {
+            border-color: #0066cc;
+            box-shadow: 0 2px 8px rgba(0,102,204,0.15);
+            transform: translateX(4px);
+        }
+
+        .source-icon {
+            margin-right: 0.75rem;
+            font-size: 1.125rem;
+        }
+
+        .source-title {
+            flex: 1;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .source-type {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            background: var(--bg);
+            border-radius: 6px;
+            color: var(--text-light);
+        }
+
+        .footer {
+            background: white;
+            padding: 2rem 1.5rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.75rem;
+            }
+            
+            .card-title {
+                font-size: 1.25rem;
+            }
+            
+            .filter-buttons {
+                flex-direction: column;
+            }
+            
+            .filter-btn {
+                width: 100%;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .regulation-card {
+            animation: fadeIn 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🌱 環境・エネルギー規制トラッカー<span class="version-badge">v5.2完全版（70件）</span></h1>
+            <p>サステナビリティ関連の最新規制65件を網羅 | 2026年2月19日更新</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="🔍 規制名や内容で検索..." id="searchInput">
+            </div>
+
+            <div class="filter-section">
+                <span class="filter-label">📋 規制カテゴリー</span>
+                <div class="filter-buttons" id="regulationFilters">
+                    <button class="filter-btn active" data-type="regulation" data-filter="all">すべて</button>
+                    <button class="filter-btn" data-type="regulation" data-filter="carbon">脱炭素</button>
+                    <button class="filter-btn" data-type="regulation" data-filter="energy">エネルギー</button>
+                    <button class="filter-btn" data-type="regulation" data-filter="waste">廃棄物</button>
+                    <button class="filter-btn" data-type="regulation" data-filter="environment">環境全般</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <span class="filter-label">🏭 産業カテゴリー</span>
+                <div class="filter-buttons" id="industryFilters">
+                    <button class="filter-btn active" data-type="industry" data-filter="all">すべて</button>
+                    <button class="filter-btn" data-type="industry" data-filter="automotive">自動車</button>
+                    <button class="filter-btn" data-type="industry" data-filter="food">食品</button>
+                    <button class="filter-btn" data-type="industry" data-filter="semiconductor">半導体</button>
+                    <button class="filter-btn" data-type="industry" data-filter="construction">建築</button>
+                    <button class="filter-btn" data-type="industry" data-filter="chemical">化学品</button>
+                    <button class="filter-btn" data-type="industry" data-filter="plastic">プラスチック</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <span class="filter-label">🌍 地域カテゴリー</span>
+                <div class="filter-buttons" id="regionFilters">
+                    <button class="filter-btn active" data-type="region" data-filter="all">すべて</button>
+                    <button class="filter-btn" data-type="region" data-filter="japan">日本</button>
+                    <button class="filter-btn" data-type="region" data-filter="eu">EU</button>
+                    <button class="filter-btn" data-type="region" data-filter="us">アメリカ</button>
+                    <button class="filter-btn" data-type="region" data-filter="china">中国</button>
+                    <button class="filter-btn" data-type="region" data-filter="global">グローバル</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="regulationsList"></div>
+
+        <div class="footer">
+            <p>最終更新: <span id="lastUpdate">2026年2月19日</span></p>
+            <p>データソース: 環境省、経済産業省、資源エネルギー庁、国土交通省、EU委員会、米国EPA・SEC・CBP、UNEP</p>
+            <p style="margin-top: 0.5rem;">📊 v5.0: 23件削除（製品安全・食品・医療機器等）→ 52件</p>
+            <p style="margin-top: 0.25rem;">✨ v5.1: 最新規制13件追加 → 65件</p>
+            <p style="margin-top: 0.25rem;">✨ v5.2: 水・廃棄物関連規制5件追加（UWWTD、タクソノミー、水再利用、PFAS、下水道法）→ 70件</p>
+        </div>
+    </div>
+
+    <script>
+        // 環境・エネルギー規制トラッカー v4.6詳細版（75件・実務手順付） - JavaScript
+        // データ自動更新対応
+
+        let regulationsData = [];
+        let activeFilters = {
+            regulation: 'all',
+            industry: 'all',
+            region: 'all'
+        };
+        let searchTerm = '';
+
+        // カテゴリーラベル定義
+        const CATEGORY_LABELS = {
+            regulation: {
+                carbon: '脱炭素',
+                energy: 'エネルギー',
+                waste: '廃棄物',
+                environment: '環境全般'
+            },
+            industry: {
+                automotive: '自動車',
+                food: '食品',
+                semiconductor: '半導体',
+                construction: '建築',
+                chemical: '化学品',
+                plastic: 'プラスチック'
+            },
+            region: {
+                japan: '日本',
+                eu: 'EU',
+                us: 'アメリカ',
+                china: '中国',
+                global: 'グローバル'
+            },
+            priority: {
+                high: '高',
+                medium: '中',
+                low: '低'
+            },
+            sourceType: {
+                official: '公式',
+                news: 'ニュース',
+                guidance: 'ガイダンス',
+                faq: 'FAQ'
+            }
+        };
+
+        // カテゴリー色定義
+        const CATEGORY_COLORS = {
+            regulation: {
+                carbon: '#0a4d3c',
+                energy: '#ff6b35',
+                waste: '#6c757d',
+                environment: '#17a2b8'
+            },
+            industry: {
+                automotive: '#dc3545',
+                food: '#28a745',
+                semiconductor: '#6610f2',
+                construction: '#fd7e14',
+                chemical: '#007bff',
+                plastic: '#20c997'
+            },
+            region: {
+                japan: '#e74c3c',
+                eu: '#3498db',
+                us: '#9b59b6',
+                china: '#e67e22',
+                global: '#2c3e50'
+            }
+        };
+
+        // 初期化
+        async function init() {
+            console.log('初期化開始...');
+            try {
+                // オンラインデータ取得を試行
+                const response = await fetch('backend/data/regulations.json');
+                if (response.ok) {
+                    const data = await response.json();
+                    regulationsData = data.regulations;
+                    console.log('✓ オンラインデータを読み込みました:', regulationsData.length, '件');
+                } else {
+                    throw new Error('オンラインデータ取得失敗');
+                }
+            } catch (error) {
+                console.log('オフラインモード: 組み込みデータを使用');
+                regulationsData = getEmbeddedData();
+                console.log('✓ 組み込みデータを読み込みました:', regulationsData.length, '件');
+            }
+            
+
+            renderRegulations();
+            setupEventListeners();
+        }
+
+        // イベントリスナー設定
+        function setupEventListeners() {
+            // フィルターボタン
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const type = e.target.dataset.type;
+                    const filter = e.target.dataset.filter;
+                    
+                    // 同じタイプの他のボタンからactiveを削除
+                    document.querySelectorAll(`[data-type="${type}"]`).forEach(b => {
+                        b.classList.remove('active');
+                    });
+                    
+                    e.target.classList.add('active');
+                    activeFilters[type] = filter;
+                    renderRegulations();
+                });
+            });
+            
+            // 検索
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderRegulations();
+            });
+        }
+
+        // 規制一覧のレンダリング
+        function renderRegulations() {
+            const list = document.getElementById('regulationsList');
+            const filtered = filterRegulations();
+            
+            console.log('フィルター結果:', filtered.length, '件');
+            
+            if (filtered.length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 4rem; color: #6c757d;">該当する規制が見つかりませんでした</div>';
+                return;
+            }
+            
+            list.innerHTML = filtered.map(reg => createRegulationCard(reg)).join('');
+        }
+
+        // フィルタリング
+        function filterRegulations() {
+            return regulationsData.filter(reg => {
+                // 規制カテゴリー
+                const matchRegulation = activeFilters.regulation === 'all' || 
+                                        reg.regulation_category === activeFilters.regulation;
+                
+                // 産業カテゴリー（配列内に含まれているか）
+                const matchIndustry = activeFilters.industry === 'all' || 
+                                     (reg.industry_categories && reg.industry_categories.includes(activeFilters.industry));
+                
+                // 地域カテゴリー（配列内に含まれているか）
+                const matchRegion = activeFilters.region === 'all' || 
+                                   (reg.region_categories && reg.region_categories.includes(activeFilters.region));
+                
+                // 検索
+                const matchSearch = searchTerm === '' || 
+                                   reg.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                   reg.summary.toLowerCase().includes(searchTerm.toLowerCase());
+                
+                return matchRegulation && matchIndustry && matchRegion && matchSearch;
+            });
+        }
+
+        // 規制カード作成
+        function createRegulationCard(reg) {
+            const categoriesBadges = createCategoriesBadges(reg);
+            const actionItemsHtml = createActionItems(reg);
+            const timelineHtml = createTimeline(reg);
+            const updatesHtml = createUpdates(reg);
+            const sourcesHtml = createSources(reg);
+            
+            return `
+                <div class="regulation-card">
+                    <div class="card-header">
+                        <div class="card-title-row">
+                            <h2 class="card-title">${reg.name}</h2>
+                        </div>
+                        <div class="categories-row">
+                            ${categoriesBadges}
+                        </div>
+                        <div class="status-badge">${reg.current_status}</div>
+                    </div>
+
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">📋</span> 規制概要</h3>
+                        <p class="summary-text">${reg.summary}</p>
+                    </div>
+
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🏢</span> 該当対象</h3>
+                        <ul class="list">
+                            ${reg.applicable_entities.map(e => `<li class="list-item">${e}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    ${actionItemsHtml}
+
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">📅</span> タイムライン</h3>
+                        ${timelineHtml}
+                    </div>
+
+                    <div class="section">
+                        <h3 class="section-title"><span class="section-icon">🔔</span> 最新情報</h3>
+                        ${updatesHtml}
+                    </div>
+
+                    <div class="sources-section">
+                        <h3 class="section-title"><span class="section-icon">🔗</span> 情報源リンク</h3>
+                        ${sourcesHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // カテゴリーバッジ作成
+        function createCategoriesBadges(reg) {
+            let badges = [];
+            
+            // 規制カテゴリー
+            badges.push(`
+                <span class="category-badge" style="background: ${CATEGORY_COLORS.regulation[reg.regulation_category]}">
+                    ${CATEGORY_LABELS.regulation[reg.regulation_category]}
+                </span>
+            `);
+            
+            // 産業カテゴリー
+            if (reg.industry_categories) {
+                reg.industry_categories.forEach(cat => {
+                    badges.push(`
+                        <span class="category-badge" style="background: ${CATEGORY_COLORS.industry[cat]}">
+                            ${CATEGORY_LABELS.industry[cat]}
+                        </span>
+                    `);
+                });
+            }
+            
+            // 地域カテゴリー
+            if (reg.region_categories) {
+                reg.region_categories.forEach(cat => {
+                    badges.push(`
+                        <span class="category-badge" style="background: ${CATEGORY_COLORS.region[cat]}">
+                            ${CATEGORY_LABELS.region[cat]}
+                        </span>
+                    `);
+                });
+            }
+            
+            return badges.join('');
+        }
+
+        // アクションアイテム作成
+        function createActionItems(reg) {
+            if (!reg.action_items || reg.action_items.length === 0) {
+                return '';
+            }
+            
+            const items = reg.action_items.map(action => `
+                <div class="action-item">
+                    <div class="action-header">
+                        <span class="action-title">${action.title}</span>
+                        <span class="priority-badge priority-${action.priority}">
+                            優先度: ${CATEGORY_LABELS.priority[action.priority]}
+                        </span>
+                    </div>
+                    <div class="action-description">${formatDescription(action.description)}</div>
+                    <div class="action-footer">
+                        ${action.deadline ? `<span>📅 期限: ${formatDate(action.deadline)}</span>` : '<span></span>'}
+                        ${action.responsible ? `<span>👤 担当: ${action.responsible}</span>` : '<span></span>'}
+                    </div>
+                </div>
+            `).join('');
+            
+            return `
+                <div class="action-items">
+                    <h3 class="section-title"><span class="section-icon">✅</span> 対象者が実施すべきアクション</h3>
+                    ${items}
+                </div>
+            `;
+        }
+
+        // タイムライン作成
+        function createTimeline(reg) {
+            if (!reg.timeline) return '<p>タイムライン情報がありません</p>';
+            
+            return reg.timeline.map(event => {
+                const daysUntil = !event.is_past && event.event_type === 'deadline' 
+                    ? getDaysUntil(event.date) 
+                    : null;
+                
+                return `
+                    <div class="timeline-event ${event.is_past ? 'past' : ''}">
+                        <div class="timeline-date">${formatDate(event.date)}</div>
+                        <div>${event.description}</div>
+                        ${daysUntil !== null && daysUntil >= 0 ? 
+                            `<div style="color: #ff6b35; font-weight: 600; font-size: 0.875rem; margin-top: 0.25rem;">
+                                ⏰ あと${daysUntil}日
+                            </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 更新情報作成
+        function createUpdates(reg) {
+            if (!reg.updates || reg.updates.length === 0) {
+                return '<p style="font-size: 0.875rem; color: #6c757d;">最新の更新情報はありません</p>';
+            }
+            
+            return reg.updates.map(update => `
+                <div class="update-item">
+                    <div class="update-header">
+                        <span style="font-size: 0.8125rem; color: #6c757d;">${formatDate(update.date)}</span>
+                        <span class="severity-badge severity-${update.severity}">
+                            ${update.severity === 'high' ? '重要' : update.severity === 'medium' ? '中' : '低'}
+                        </span>
+                    </div>
+                    <div class="update-title">${update.title}</div>
+                    <div style="font-size: 0.875rem; color: #6c757d;">${update.description}</div>
+                    ${update.url ? `
+                        <a href="${update.url}" target="_blank" style="font-size: 0.8125rem; color: #0066cc; text-decoration: none; margin-top: 0.5rem; display: inline-block;">
+                            詳細を見る →
+                        </a>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // 情報源リンク作成
+        function createSources(reg) {
+            if (!reg.source_references || reg.source_references.length === 0) {
+                return '<p style="font-size: 0.875rem; color: #6c757d;">情報源が登録されていません</p>';
+            }
+            
+            return reg.source_references.map(source => `
+                <a href="${source.url}" target="_blank" rel="noopener noreferrer" class="source-link">
+                    <span class="source-icon">🔗</span>
+                    <span class="source-title">${source.title}</span>
+                    <span class="source-type">${CATEGORY_LABELS.sourceType[source.source_type] || source.source_type}</span>
+                </a>
+            `).join('');
+        }
+
+        // 日付フォーマット
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('ja-JP', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        // 説明文を番号付きリストに変換する関数
+        function formatDescription(text) {
+            if (!text) return '';
+            
+            // \\nと\nの両方のパターンに対応
+            // まず\\nを実際の改行に変換
+            let normalizedText = text.replace(/\\n/g, '\n');
+            
+            // 改行文字で分割して各行を独立したリスト項目に
+            const lines = normalizedText.split('\n').map(line => line.trim()).filter(line => line);
+            
+            if (lines.length === 0) return '';
+            
+            // 各行を番号付きリスト項目として表示（【】で囲まれたタイトル行は除外）
+            const listItems = lines
+                .filter(line => !line.match(/^【.*】/))  // 【】で始まる行を除外
+                .map(line => {
+                    // 先頭の番号を削除（例: "1. " → ""、"2. " → ""）
+                    const withoutNumber = line.replace(/^[\d]+\.\s*/, '');
+                    return `<li>${withoutNumber}</li>`;
+                }).join('');
+            
+            if (!listItems) return normalizedText; // すべて除外された場合は元のテキストを返す
+            
+            return `<ol class="description-list">${listItems}</ol>`;
+        }
+
+        // 期限までの日数計算
+        function getDaysUntil(dateStr) {
+            const target = new Date(dateStr);
+            const today = new Date();
+            const diffTime = target.getTime() - today.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        // 組み込みデータ（オフライン用）
+        // 組み込みデータ（オフライン用）- 自動生成
+        // 生成日時: 2026-02-10T09:13:17.473857
+        // 規制数: 4件
+        // 組み込みデータ（オフライン用）- 自動生成
+        // 生成日時: 2026-02-10T12:00:00
+        // 規制数: 7件
+                                                function getEmbeddedData() {
+            return [
+{
+"id": "reg_eu_cbam",
+"name": "EU 炭素国境調整メカニズム（CBAM）",
+"regulation_category": "carbon",
+"industry_categories": [
+"automotive",
+"chemical",
+"construction"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "EUに輸入される鉄鋼、セメント、アルミニウム等に対し、生産時のCO2排出量に応じた課金を行う制度。2026年から本格運用開始。",
+"applicable_entities": [
+"EU向け輸出事業者（鉄鋼・セメント・化学品等）"
+],
+"action_items": [
+{
+"title": "製品のCO2排出量算定",
+"description": "1. 輸出製品の製造工程を特定（原材料調達～製品出荷まで）\n2. 各工程のCO2排出量を算定：\n   - Scope1（直接排出）：燃料燃焼、工程からの排出\n   - Scope2（間接排出）：購入電力、蒸気\n   - データソース：電力会社の排出係数、燃料使用量記録\n3. 排出強度を算出（tCO2/製品単位）\n4. 第三者検証機関による検証を取得（ISO 14064-3準拠）\n5. CBAM認証書を作成し、EU輸入者へ提供\n6. 四半期ごとにCBAM登録簿へ報告（2026年以降）",
+"deadline": "2025-12-31",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2023-10-01",
+"event_type": "effective",
+"description": "移行期間開始（報告義務）",
+"is_past": true
+},
+{
+"date": "2026-01-01",
+"event_type": "effective",
+"description": "本格運用開始（課金開始）",
+"is_past": false
+}
+],
+"current_status": "移行期間中",
+"updates": [
+{
+"date": "2025-12-17",
+"title": "CBAM実施規則を発表",
+"description": "2026年1月からの本格適用に向け、排出量計算方法、デフォルト値、検証要件などの詳細を規定した実施規則が発表。",
+"severity": "high",
+"url": "https://www.pwc.com/jp/ja/knowledge/news/tax-customs/cta-20251224-2.html"
+},
+{
+"date": "2025-10-20",
+"title": "オムニバス簡素化規則が発効・報告義務を9割削減",
+"description": "適用除外基準を150ユーロから年間50トンに変更。報告対象を約90%削減し、小規模輸入者の負担を大幅軽減。申告書提出期限を5月31日から8月31日に延期。",
+"severity": "high",
+"url": "https://www.ey.com/ja_jp/technical/ey-japan-tax-library/tax-alerts/2025/tax-alerts-11-04"
+}
+],
+"source_references": [
+{
+"title": "欧州委員会 CBAM公式",
+"url": "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2025-11-15",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_battery",
+"name": "EU バッテリー規則（2023/1542）",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"semiconductor"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "バッテリーのライフサイクル全体を規制。CFP申告、サプライチェーンDD、バッテリーパスポート導入。",
+"applicable_entities": [
+"バッテリー製造・輸入事業者",
+"EV用バッテリー製造事業者",
+"正極材・負極材メーカー（LCA データ提供義務）",
+"電解液・セパレータメーカー（CFP算定協力義務）"
+],
+"action_items": [
+{
+"title": "CFP申告準備",
+"description": "【素材メーカーが提供すべき情報】\n1. 原材料採掘から製造工場出荷まで（Cradle-to-Gate）のCO2排出量データ\n2. ISO 14067またはGHGプロトコルに準拠したLCAレポート\n3. 一次データ：自社工程のエネルギー使用量、原材料使用量、廃棄物量\n4. データ品質証明：第三者検証機関による検証済み証明書\n5. 更新頻度：年1回以上、製造プロセス変更時は随時更新\n6. データ形式：バッテリー製造者が指定するフォーマット（通常Excel/XML）",
+"deadline": "2025-02-18",
+"priority": "high"
+},
+{
+"title": "【素材メーカー】LCAデータ提供",
+"description": "【素材メーカーが提供すべき情報】\n1. 原材料採掘から製造工場出荷まで（Cradle-to-Gate）のCO2排出量データ\n2. ISO 14067またはGHGプロトコルに準拠したLCAレポート\n3. 一次データ：自社工程のエネルギー使用量、原材料使用量、廃棄物量\n4. データ品質証明：第三者検証機関による検証済み証明書\n5. 更新頻度：年1回以上、製造プロセス変更時は随時更新\n6. データ形式：バッテリー製造者が指定するフォーマット（通常Excel/XML）",
+"deadline": "2025-02-18",
+"priority": "high"
+},
+{
+"title": "【素材メーカー】DDデータ提供",
+"description": "【素材メーカーが提供すべき情報】\n1. 原材料（コバルト・リチウム・ニッケル・黒鉛）の採掘国・地域\n2. 採掘場（鉱山）の具体的な位置情報（GPS座標）\n3. 精錬・加工工場の所在地と事業者名\n4. 人権DD結果：児童労働、強制労働リスクの評価結果\n5. 環境DD結果：水質汚染、土壌汚染、生物多様性への影響評価\n6. 第三者監査報告書：RMI、ResponsibleMinerals Initiative等の認証\n7. サプライヤー行動規範への同意書",
+"deadline": "2027-08-18",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2023-08-17",
+"event_type": "effective",
+"description": "規則施行",
+"is_past": true
+},
+{
+"date": "2025-02-18",
+"event_type": "deadline",
+"description": "EV用バッテリーCFP申告義務化",
+"is_past": false
+},
+{
+"date": "2027-02-18",
+"event_type": "effective",
+"description": "バッテリーパスポート義務化",
+"is_past": false
+}
+],
+"current_status": "施行済み・段階的適用中",
+"updates": [
+{
+"date": "2025-05-28",
+"title": "デューデリジェンス義務を2年延期",
+"description": "欧州オムニバス法案第4弾により、DD義務の開始を2025年8月から2027年8月へ2年延期。認証機関の認可遅延やガイドライン未発表が理由。CFPとバッテリーパスポートの期限は変更なし。",
+"severity": "high",
+"url": "https://kpmg.com/jp/ja/insights/2025/06/eu-battery-regulation.html"
+},
+{
+"date": "2025-01-10",
+"title": "取り外し可能性に関するガイドライン公表",
+"description": "ポータブルバッテリーおよびLMTバッテリーの取り外し可能性・交換可能性に関するガイドラインを欧州委員会が公表。2027年2月18日から適用開始。",
+"severity": "medium",
+"url": "https://insights.tuv.com/jpblog/eubatteryregulation25001"
+}
+],
+"source_references": [
+{
+"title": "欧州委員会 バッテリー規則",
+"url": "https://environment.ec.europa.eu/topics/waste-and-recycling/batteries_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2025-05-28",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_elv",
+"name": "EU 廃車規則（ELV）",
+"regulation_category": "waste",
+"industry_categories": [
+"automotive",
+"plastic"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "使用済み自動車のリサイクル促進。新車プラスチックの25%を再生材とすることを義務化（うち6.25%は廃車由来）。",
+"applicable_entities": [
+"自動車メーカー",
+"自動車部品メーカー",
+"プラスチック原料メーカー（再生材供給義務）",
+"リサイクル事業者（廃車由来プラ供給）"
+],
+"action_items": [
+{
+"title": "再生プラスチック使用準備",
+"description": "サプライチェーン構築",
+"deadline": "2032-01-01",
+"priority": "high"
+},
+{
+"title": "【素材メーカー】再生プラスチック供給体制構築",
+"description": "【素材メーカーの具体的対応】\n1. PCR（ポストコンシューマーリサイクル）プラスチックの製造能力を確保\n2. 廃車由来プラスチックのリサイクルチェーンを構築（回収→破砕→洗浄→ペレット化）\n3. 品質保証：バージン材と同等の機械的強度・耐久性を確保\n4. トレーサビリティ証明書の発行：廃車由来であることを証明する書類\n5. 安定供給体制：自動車メーカーの必要量を満たす生産計画\n6. 技術サポート：再生材を使った部品設計への技術協力",
+"deadline": "2032-01-01",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2026-01-01",
+"event_type": "effective",
+"description": "規則施行予定",
+"is_past": false
+},
+{
+"date": "2032-01-01",
+"event_type": "effective",
+"description": "再生材25%義務化開始",
+"is_past": false
+}
+],
+"current_status": "規則案審議中",
+"updates": [
+{
+"date": "2025-12-12",
+"title": "ELV規則で暫定的政治合意・再生プラ要件を緩和",
+"description": "EU理事会と欧州議会が暫定合意。再生プラスチック利用率を施行6年以内に15%、10年以内に25%に設定（当初案の25%を緩和）。廃車由来比率も25%から20%に引き下げ。中古車と廃車の判断基準も明確化。",
+"severity": "high",
+"url": "https://www.jetro.go.jp/biznews/2025/12/0bd8e239b447e156.html"
+}
+],
+"source_references": [
+{
+"title": "欧州委員会 ELV規則",
+"url": "https://environment.ec.europa.eu/topics/waste-and-recycling/end-life-vehicles_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2025-10-07",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_ppwr",
+"name": "EU 包装・包装廃棄物規則（PPWR）",
+"regulation_category": "waste",
+"industry_categories": [
+"food",
+"plastic"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "包装材の削減、再利用、リサイクルを促進。2030年までに包装廃棄物15%削減、2040年までに再利用可能な包装を大幅拡大。",
+"applicable_entities": [
+"包装材メーカー",
+"食品・飲料メーカー",
+"包装材料メーカー（再生材含有率向上義務）"
+],
+"action_items": [
+{
+"title": "包装材削減計画",
+"description": "2030年目標達成計画策定",
+"deadline": "2026-12-31",
+"priority": "medium"
+},
+{
+"title": "【素材メーカー】包装用再生材供給",
+"description": "包装材の再生材使用目標達成のため、食品接触適合のPCRプラスチック供給。トレーサビリティと品質証明書発行。",
+"deadline": "2030-12-31",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2024-12-01",
+"event_type": "announced",
+"description": "規則公布",
+"is_past": true
+},
+{
+"date": "2026-01-01",
+"event_type": "effective",
+"description": "施行",
+"is_past": false
+}
+],
+"current_status": "公布済み",
+"updates": [],
+"source_references": [
+{
+"title": "欧州委員会 PPWR",
+"url": "https://environment.ec.europa.eu/topics/waste-and-recycling/packaging-and-packaging-waste_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-12-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_espr",
+"name": "EU エコデザイン規則（ESPR）",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"semiconductor"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "製品のライフサイクル全体で環境性能を向上。デジタル製品パスポート（DPP）により、リサイクル性・修理可能性・再生材含有率等の情報開示を義務化。",
+"applicable_entities": [
+"EU市場で製品を販売する全製造事業者"
+],
+"action_items": [
+{
+"title": "デジタル製品パスポート準備",
+"description": "製品情報のデジタル化とQRコード対応",
+"deadline": "2027-12-31",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2024-07-18",
+"event_type": "effective",
+"description": "規則施行",
+"is_past": true
+},
+{
+"date": "2027-01-01",
+"event_type": "effective",
+"description": "製品別要件適用開始",
+"is_past": false
+}
+],
+"current_status": "施行済み",
+"updates": [],
+"source_references": [
+{
+"title": "欧州委員会 ESPR",
+"url": "https://commission.europa.eu/energy-climate-change-environment/standards-tools-and-labels/products-labelling-rules-and-requirements/sustainable-products/ecodesign-sustainable-products_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-07-18",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_eudr",
+"name": "EU 森林破壊防止規則（EUDR）",
+"regulation_category": "environment",
+"industry_categories": [
+"food",
+"chemical"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "森林破壊に関連する製品（牛肉、大豆、パーム油、木材、ココア、コーヒー、ゴム等）のEU市場流通を禁止。デューディリジェンス義務化。",
+"applicable_entities": [
+"食品輸入事業者",
+"木材・紙製品事業者"
+],
+"action_items": [
+{
+"title": "サプライチェーンDD実施",
+"description": "原産地トレーサビリティ確保",
+"deadline": "2024-12-30",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2023-06-29",
+"event_type": "announced",
+"description": "規則公布",
+"is_past": true
+},
+{
+"date": "2024-12-30",
+"event_type": "effective",
+"description": "大企業への適用開始",
+"is_past": true
+},
+{
+"date": "2025-06-30",
+"event_type": "effective",
+"description": "中小企業への適用開始",
+"is_past": false
+}
+],
+"current_status": "施行済み・段階的適用",
+"updates": [
+{
+"date": "2024-12-30",
+"title": "大企業への適用開始",
+"description": "森林破壊に関連する製品（大豆、パーム油、木材等）のEU市場流通にDD義務。トレーサビリティ確保が必須。",
+"severity": "high",
+"url": "https://environment.ec.europa.eu/topics/forests/deforestation/"
+}
+],
+"source_references": [
+{
+"title": "欧州委員会 EUDR",
+"url": "https://environment.ec.europa.eu/topics/forests/deforestation/regulation-deforestation-free-products_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2023-06-29",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_reach",
+"name": "EU REACH規則",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical",
+"automotive",
+"semiconductor"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "化学物質の登録・評価・認可・制限。年間1トン以上の化学物質を製造・輸入する事業者に登録義務。SVHC候補物質は定期的に追加。",
+"applicable_entities": [
+"化学物質製造・輸入事業者",
+"化学品原料メーカー（顧客への成分情報提供義務）",
+"樹脂・添加剤メーカー（SVHC含有情報のSDS記載義務）"
+],
+"action_items": [
+{
+"title": "化学物質登録の継続",
+"description": "1. 年間1トン以上製造・輸入する化学物質を特定\n2. ECHAのREACH-ITシステムでプレ登録または完全登録を実施\n3. 化学物質安全性報告書（CSR）を作成（10トン以上の場合）\n4. 登録番号を取得し、SDSとラベルに記載\n5. 登録情報を10年間保管",
+"deadline": null,
+"priority": "high"
+},
+{
+"title": "【素材メーカー】顧客への情報伝達準備",
+"description": "1. 自社製品に含まれるSVHCを特定（0.1wt%超の濃度で含有しているか確認）\n2. chemSHERPAやICSCなどの業界ツールで成形品含有化学物質情報を作成\n3. サプライチェーン下流（顧客）へ「安全な使用のための情報」を提供\n4. SCIP データベースへの通知（EU域内で年間1トン超の成形品を販売する場合）\n5. 顧客からの問い合わせに45日以内に回答する体制を構築",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2007-06-01",
+"event_type": "effective",
+"description": "REACH施行",
+"is_past": true
+}
+],
+"current_status": "施行中・継続的更新",
+"updates": [
+{
+"date": "2025-11-05",
+"title": "第34次SVHC追加・高懸念物質が251物質に",
+"description": "DBDPEなど1物質をSVHCリストに追加。これによりSVHC総数は251物質に。0.1wt%超で含有する場合、情報伝達義務とSCIP通知義務が発生。",
+"severity": "high",
+"url": "https://www.chemical-substance.com/reach/SVHCLIST.html"
+},
+{
+"date": "2025-06-25",
+"title": "第33次SVHC追加・250物質に到達",
+"description": "3物質を新規追加。難燃剤、可塑剤等が対象。製品含有濃度0.1wt%超で情報伝達と届出義務。",
+"severity": "high",
+"url": "https://chemsherpa.net/news/declarable/?p=4398"
+}
+],
+"source_references": [
+{
+"title": "ECHA REACH",
+"url": "https://echa.europa.eu/regulations/reach/understanding-reach",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2026-01-15",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_rohs",
+"name": "EU RoHS指令",
+"regulation_category": "environment",
+"industry_categories": [
+"semiconductor",
+"automotive"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "電気電子機器における特定有害物質（鉛、水銀、カドミウム等10物質）の使用制限。",
+"applicable_entities": [
+"電気電子機器製造事業者",
+"電子材料メーカー（代替材料開発義務）"
+],
+"action_items": [
+{
+"title": "有害物質の含有管理",
+"description": "鉛、水銀、カドミウム等10物質の最大許容濃度（1000ppm/100ppm）を遵守。",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2006-07-01",
+"event_type": "effective",
+"description": "RoHS施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [
+{
+"date": "2025-06-01",
+"title": "適用除外の更新・7(a)など主要免除項目の期限延長",
+"description": "鉛はんだ等の適用除外項目について、産業機器向けの免除期限を延長。電子機器メーカーは対応を継続。",
+"severity": "medium",
+"url": "https://www.greensofttech.com/"
+}
+],
+"source_references": [
+{
+"title": "欧州委員会 RoHS",
+"url": "https://environment.ec.europa.eu/topics/waste-and-recycling/rohs-directive_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_pfas",
+"name": "EU PFAS規制案",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical",
+"semiconductor"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "PFAS（パーフルオロアルキル化合物）の製造・使用を包括的に制限する規制案。約10,000種類のPFASが対象。",
+"applicable_entities": [
+"PFAS使用製品製造事業者"
+],
+"action_items": [
+{
+"title": "代替物質の検討",
+"description": "PFAS含有製品の代替開発",
+"deadline": "2027-12-31",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2023-02-07",
+"event_type": "announced",
+"description": "規制案提出",
+"is_past": true
+},
+{
+"date": "2025-12-31",
+"event_type": "announced",
+"description": "規制案採択予定",
+"is_past": false
+}
+],
+"current_status": "規制案審議中",
+"updates": [
+{
+"date": "2025-12-31",
+"title": "PFAS規制案の採択見通し",
+"description": "約10,000種類のPFASを包括規制する案が最終段階。2027年頃の施行を目指す。",
+"severity": "high",
+"url": "https://echa.europa.eu/hot-topics/perfluoroalkyl-chemicals-pfas"
+}
+],
+"source_references": [
+{
+"title": "ECHA PFAS規制",
+"url": "https://echa.europa.eu/hot-topics/perfluoroalkyl-chemicals-pfas",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2023-02-07",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_csddd",
+"name": "EU 企業持続可能性DD指令（CSDDD）",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"chemical",
+"food"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "企業に対し、サプライチェーン全体で人権・環境デューディリジェンス義務を課す。従業員500人以上かつ売上高1.5億ユーロ以上の企業が対象。",
+"applicable_entities": [
+"EU域内大企業",
+"EU域外の大規模事業者",
+"素材メーカー（下流企業からのDD情報提供要請対応）"
+],
+"action_items": [
+{
+"title": "サプライチェーンDD体制構築",
+"description": "人権・環境リスク評価システム導入",
+"deadline": "2027-07-26",
+"priority": "high"
+},
+{
+"title": "【素材メーカー】原材料調達先情報の提供",
+"description": "完成品メーカーがDD義務を履行するため、原材料の採掘場所、精錬プロセス、人権・環境リスク評価結果を提供。",
+"deadline": "2028-07-26",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2024-07-24",
+"event_type": "announced",
+"description": "指令採択",
+"is_past": true
+},
+{
+"date": "2027-07-26",
+"event_type": "effective",
+"description": "加盟国法制化期限",
+"is_past": false
+}
+],
+"current_status": "採択済み",
+"updates": [
+{
+"date": "2025-04-15",
+"title": "適用開始時期を1年延期",
+"description": "第1段階と第2段階を統合し、2028年7月26日から適用。国内法化期限を2027年7月26日へ延期。",
+"severity": "high",
+"url": "https://www.jetro.go.jp/biznews/2025/04/46deea31edb63b63.html"
+}
+],
+"source_references": [
+{
+"title": "欧州委員会 CSDDD",
+"url": "https://commission.europa.eu/business-economy-euro/doing-business-eu/sustainability-due-diligence-responsible-business_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-07-24",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_conflict_minerals",
+"name": "EU 紛争鉱物規則",
+"regulation_category": "environment",
+"industry_categories": [
+"semiconductor",
+"automotive"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "錫、タンタル、タングステン、金（3TG）のサプライチェーンDD義務。紛争地域からの調達管理。",
+"applicable_entities": [
+"3TG輸入事業者"
+],
+"action_items": [
+{
+"title": "3TGサプライチェーンDD",
+"description": "錫、タンタル、タングステン、金の調達先を特定し、紛争地域由来でないことを確認。OECD DDガイダンスに準拠。",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2021-01-01",
+"event_type": "effective",
+"description": "規則施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "欧州委員会 紛争鉱物",
+"url": "https://policy.trade.ec.europa.eu/development-and-sustainability/conflict-minerals-regulation_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2021-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_co2_vehicles",
+"name": "EU 乗用車CO2排出基準",
+"regulation_category": "carbon",
+"industry_categories": [
+"automotive"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "2025年から15%削減（93.6g/km）、2030年から55%削減、2035年から100%削減（実質ガソリン車販売禁止）。",
+"applicable_entities": [
+"自動車メーカー"
+],
+"action_items": [
+{
+"title": "電動化戦略推進",
+"description": "EV・PHEV比率拡大",
+"deadline": "2029-12-31",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2025-01-01",
+"event_type": "effective",
+"description": "15%削減目標開始",
+"is_past": false
+},
+{
+"date": "2030-01-01",
+"event_type": "effective",
+"description": "55%削減目標開始",
+"is_past": false
+},
+{
+"date": "2035-01-01",
+"event_type": "effective",
+"description": "100%削減（ZEV only）",
+"is_past": false
+}
+],
+"current_status": "施行済み",
+"updates": [
+{
+"date": "2025-04-02",
+"title": "2035年内燃機関車販売禁止を正式決定",
+"description": "2035年からCO2排出ゼロ車両のみ販売可能。e-fuel例外措置の詳細を検討中。",
+"severity": "high",
+"url": "https://climate.ec.europa.eu/"
+}
+],
+"source_references": [
+{
+"title": "欧州委員会 CO2基準",
+"url": "https://climate.ec.europa.eu/eu-action/transport/road-transport-reducing-co2-emissions-vehicles/co2-emission-performance-standards-cars-and-vans_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2025-04-02",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_csrd",
+"name": "EU 企業サステナビリティ報告指令（CSRD）",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"chemical",
+"food",
+"semiconductor"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "大企業に対し、サステナビリティ情報の開示を義務化。従業員500人超の企業から段階的に適用。",
+"applicable_entities": [
+"EU域内大企業",
+"EU域外上場企業"
+],
+"action_items": [
+{
+"title": "サステナビリティ報告体制構築",
+"description": "ESRS基準に準拠した報告書作成",
+"deadline": "2024-12-31",
+"priority": "high"
+},
+{
+"title": "【素材メーカー】サプライチェーン下流へのデータ提供",
+"description": "顧客企業（完成品メーカー）がCSRD報告を作成するため、Scope3排出量データ、原材料調達情報、環境負荷データを提供。",
+"deadline": "2027-12-31",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2024-01-01",
+"event_type": "effective",
+"description": "大企業への適用開始",
+"is_past": true
+},
+{
+"date": "2025-01-01",
+"event_type": "effective",
+"description": "上場大企業への適用拡大",
+"is_past": false
+}
+],
+"current_status": "施行済み・段階的適用",
+"updates": [
+{
+"date": "2025-12-26",
+"title": "オムニバス法案採択・対象企業を80%削減",
+"description": "従業員1,000人超かつ売上4.5億ユーロ超の企業のみが対象に。従来の約5万社から約9,000社へ大幅削減。報告データポイントも800項目から350項目へ半減。",
+"severity": "high",
+"url": "https://asuene.com/media/6944/"
+},
+{
+"date": "2025-04-15",
+"title": "適用開始時期を2年延期",
+"description": "Wave2（NFRD対象外の大企業）を2027年会計年度へ、Wave3（上場中小企業）を2028年会計年度へ延期。日本企業のEU子会社に準備期間が追加。",
+"severity": "high",
+"url": "https://www.jetro.go.jp/biznews/2025/04/46deea31edb63b63.html"
+}
+],
+"source_references": [
+{
+"title": "欧州委員会 CSRD",
+"url": "https://finance.ec.europa.eu/capital-markets-union-and-financial-markets/company-reporting-and-auditing/company-reporting/corporate-sustainability-reporting_en",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_gx",
+"name": "GX推進法改正",
+"regulation_category": "carbon",
+"industry_categories": [
+"automotive",
+"chemical",
+"construction"
+],
+"region_categories": [
+"japan"
+],
+"summary": "2026年4月から排出量取引制度（GX-ETS）を本格開始。CO2直接排出量が前年度までの3年度平均で10万トン以上の事業者（約300～400社）に排出量削減義務と排出枠取引を義務付け。",
+"applicable_entities": [
+"CO2直接排出量10万トン/年以上の事業者（3年度平均、約300～400社）"
+],
+"action_items": [
+{
+"title": "排出量算定体制の整備",
+"description": "1. 各拠点・排出源ごとの排出量算定方法を明確化\\n2. Scope1（直接排出）の正確な測定体制構築\\n3. 第三者保証に備えたデータ管理・承認プロセス設定\\n4. 登録確認機関との契約準備\\n5. 社内報告体制とワークフローの確立",
+"deadline": "2026-01-31",
+"priority": "high"
+},
+{
+"title": "削減目標と移行計画の策定",
+"description": "1. 国の目標（2030年46%削減）に整合した削減計画\\n2. 同業他社ベンチマークとの比較分析\\n3. 再エネ導入・省エネ投資の具体的実行計画\\n4. グループ全体での削減戦略（密接関係者との連携）\\n5. 投資計画とタイムライン作成",
+"deadline": "2026-02-28",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2026-04-01",
+"event_type": "effective",
+"description": "GX-ETS義務化開始",
+"is_past": false
+}
+],
+"current_status": "改正案審議中",
+"updates": [],
+"source_references": [
+{
+"title": "経産省 GX推進法",
+"url": "https://www.meti.go.jp/policy/energy_environment/global_warming/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2025-02-25",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_energy_saving",
+"name": "省エネ法（2023年改正）",
+"regulation_category": "energy",
+"industry_categories": [
+"automotive",
+"food",
+"semiconductor",
+"chemical",
+"construction"
+],
+"region_categories": [
+"japan"
+],
+"summary": "2023年4月施行。年間エネルギー使用量1,500kl以上の特定事業者に、非化石エネルギーへの転換に関する中長期計画の作成と定期報告を義務化。電気需要の最適化（ディマンドリスポンス）も新たに要求。",
+"applicable_entities": [
+"年間エネルギー使用量1,500kl以上の特定事業者（約12,000事業者）"
+],
+"action_items": [
+{
+"title": "非化石エネルギー転換計画の策定",
+"description": "1. 現状の非化石エネルギー使用割合を算定\\n2. 2030年度目標の設定（特定5業種は定量目標の目安あり）\\n3. 太陽光発電等の導入計画策定\\n4. 非化石証書・Jクレジット活用計画\\n5. 中長期計画書の作成・提出",
+"deadline": "2024-06-30",
+"priority": "high"
+},
+{
+"title": "定期報告書の提出",
+"description": "1. 前年度のエネルギー使用量を集計（燃料、熱、電気）\\n2. 非化石エネルギー使用状況を報告\\n3. 原単位の改善状況を記載\\n4. 電子申請システム（e-Gov）で毎年7月末までに提出\\n5. エネルギー管理統括者・エネルギー管理企画推進者を選任",
+"deadline": "2025-07-31",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2025-07-31",
+"event_type": "deadline",
+"description": "定期報告書提出期限",
+"is_past": false
+}
+],
+"current_status": "施行済み",
+"updates": [
+{
+"date": "2026-02-10",
+"title": "2026年度から屋根設置太陽光の報告義務化",
+"description": "エネルギー管理指定工場等（約14,500棟）を対象に、屋根設置太陽光に関する追加報告義務が発生。排出量取引制度と連動。",
+"severity": "high",
+"url": "https://solarjournal.jp/policy/61665/"
+}
+],
+"source_references": [
+{
+"title": "資源エネ庁 省エネ法",
+"url": "https://www.enecho.meti.go.jp/category/saving_and_new/saving/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2026-02-10",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_resource_utilization",
+"name": "資源有効利用促進法",
+"regulation_category": "waste",
+"industry_categories": [
+"automotive",
+"semiconductor",
+"plastic",
+"construction"
+],
+"region_categories": [
+"japan"
+],
+"summary": "10業種・69品目を対象に、事業者に3R（リデュース・リユース・リサイクル）の取組を義務付け。特定省資源業種には再生資源利用率等の目標設定と判断基準遵守が求められる。",
+"applicable_entities": [
+"特定省資源業種（10業種）の製造事業者",
+"指定省資源化製品（69品目）の製造・販売事業者"
+],
+"action_items": [
+{
+"title": "3Rの取組実施",
+"description": "1. リデュース：製品の長寿命化、省資源化設計\\n2. リユース：部品の再使用促進、修理体制整備\\n3. リサイクル：再生資源の利用促進、分別回収の協力\\n4. 判断基準に基づく取組の実施と記録保管\\n5. 必要に応じて定期報告書の提出",
+"deadline": "継続的",
+"priority": "medium"
+},
+{
+"title": "再生資源利用目標の設定（特定省資源業種）",
+"description": "1. 年度ごとの再生資源利用率目標を設定\\n2. 目標達成に向けた具体的取組計画の策定\\n3. 実績の記録・管理\\n4. 主務大臣への報告（求められた場合）",
+"deadline": "年度ごと",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2026-04-01",
+"event_type": "effective",
+"description": "改正法施行予定",
+"is_past": false
+}
+],
+"current_status": "改正案審議中",
+"updates": [],
+"source_references": [
+{
+"title": "経産省 資源有効利用促進法",
+"url": "https://www.meti.go.jp/policy/recycle/main/admin_info/law/02/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2025-06-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_plastic_circulation",
+"name": "プラスチック資源循環促進法",
+"regulation_category": "waste",
+"industry_categories": [
+"plastic",
+"food",
+"automotive"
+],
+"region_categories": [
+"japan"
+],
+"summary": "事業者（小規模企業者等を除く）に排出抑制・再資源化を義務付け。年間250トン以上のプラスチックを排出する多量排出事業者は、目標設定と計画的取組が必要。",
+"applicable_entities": [
+"小規模企業者等を除く全排出事業者",
+"多量排出事業者（年間250トン以上のプラスチック排出）"
+],
+"action_items": [
+{
+"title": "排出抑制・再資源化目標の設定",
+"description": "1. プラスチック使用製品産業廃棄物等の排出量把握\\n2. 排出抑制と再資源化等の目標設定（多量排出事業者）\\n3. 分別回収体制の構築\\n4. 再資源化委託先の選定\\n5. 排出量・再資源化実績の記録・管理",
+"deadline": "継続的",
+"priority": "medium"
+},
+{
+"title": "特定プラスチック使用製品の削減",
+"description": "1. 提供する特定プラスチック使用製品（12品目）の使用量把握\\n2. 有償化、辞退者への特典付与等の削減措置実施\\n3. プラスチック以外の素材への転換検討\\n4. 使用合理化の取組状況を記録・保管",
+"deadline": "継続的",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2022-04-01",
+"event_type": "effective",
+"description": "法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [
+{
+"date": "2022-04-01",
+"title": "プラスチック資源循環法施行",
+"description": "特定プラスチック使用製品（12品目）の使用合理化が義務化。多量提供事業者は削減目標設定と報告が必要。",
+"severity": "high",
+"url": "https://www.env.go.jp/recycle/plastic/circulation.html"
+}
+],
+"source_references": [
+{
+"title": "環境省 プラスチック資源循環",
+"url": "https://www.env.go.jp/recycle/plastic/circulation.html",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2022-04-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_kashinhou",
+"name": "化審法（化学物質審査規制法）",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical",
+"automotive",
+"semiconductor"
+],
+"region_categories": [
+"japan"
+],
+"summary": "化学物質の製造・輸入時の事前審査制度。新規化学物質は届出・審査が必要。すべての化学物質について、1トン以上の製造・輸入を行った事業者は、毎年度その数量等を届け出る義務がある。",
+"applicable_entities": [
+"化学物質製造・輸入事業者（すべて）",
+"新規化学物質を製造・輸入する事業者",
+"1トン以上の化学物質を製造・輸入する事業者（年次届出義務）"
+],
+"action_items": [
+{
+"title": "新規化学物質の届出",
+"description": "1. 新規化学物質かどうかを確認（既存化学物質名簿との照合）\\n2. 製造・輸入予定数量を確定（低生産量・中間物・高分子化合物で届出区分が異なる）\\n3. 必要な試験データを取得（分解度試験、濃縮度試験、毒性試験等）\\n4. 届出書類を作成し、厚労省・経産省・環境省へ提出（製造・輸入開始の3ヶ月前まで）\\n5. 審査結果を受領後、製造・輸入開始",
+"deadline": "製造・輸入開始の3ヶ月前",
+"priority": "high"
+},
+{
+"title": "製造・輸入数量の届出（年次）",
+"description": "1. 前年度に1トン以上製造・輸入した化学物質を特定\\n2. 各化学物質の製造・輸入数量を集計\\n3. 届出書を作成し、経済産業省へ提出（毎年6月30日まで）\\n4. 優先評価化学物質については用途情報も報告",
+"deadline": "毎年6月30日",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "1973-10-16",
+"event_type": "effective",
+"description": "法施行",
+"is_past": true
+}
+],
+"current_status": "施行中・継続的更新",
+"updates": [],
+"source_references": [
+{
+"title": "経産省 化審法",
+"url": "https://www.meti.go.jp/policy/chemical_management/kasinhou/index.html",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-04-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_automobile_recycling",
+"name": "自動車リサイクル法",
+"regulation_category": "waste",
+"industry_categories": [
+"automotive"
+],
+"region_categories": [
+"japan"
+],
+"summary": "使用済み自動車のリサイクル促進。自動車製造業者等がフロン類、エアバッグ類、シュレッダーダストを引き取り、リサイクル（フロン類は破壊）を実施。引取業者・フロン類回収業者は登録制、解体業者・破砕業者は許可制。",
+"applicable_entities": [
+"自動車製造業者・輸入業者",
+"引取業者（登録制）",
+"フロン類回収業者（登録制）",
+"解体業者（許可制）",
+"破砕業者（許可制）"
+],
+"action_items": [
+{
+"title": "【自動車製造業者】リサイクル義務の履行",
+"description": "1. フロン類・エアバッグ類・シュレッダーダストの引取・リサイクル体制構築\\n2. リサイクル料金の設定と公表\\n3. 指定引取場所の設置・公表\\n4. 再資源化等の実施状況を主務大臣へ報告（毎年度）\\n5. リサイクル率目標の達成",
+"deadline": "継続的",
+"priority": "high"
+},
+{
+"title": "【引取・解体・破砕業者】登録・許可の取得と報告",
+"description": "1. 都道府県知事への登録申請または許可申請\\n2. 使用済自動車の適正な引取・解体・破砕の実施\\n3. 引取・引渡し実績の報告（電子マニフェストシステム）\\n4. 帳簿の作成・保存（3年間）",
+"deadline": "継続的",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2005-01-01",
+"event_type": "effective",
+"description": "法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "経産省 自動車リサイクル",
+"url": "https://www.meti.go.jp/policy/automobile_recycle/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2005-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_home_appliance_recycling",
+"name": "家電リサイクル法",
+"regulation_category": "waste",
+"industry_categories": [
+"semiconductor",
+"automotive"
+],
+"region_categories": [
+"japan"
+],
+"summary": "エアコン、テレビ（ブラウン管、液晶、有機EL、プラズマ）、冷蔵庫・冷凍庫、洗濯機・衣類乾燥機の4品目について、小売業者による引取り及び製造業者等によるリサイクル（再商品化）を義務付け。",
+"applicable_entities": [
+"製造業者・輸入業者（リサイクル義務）",
+"小売業者（引取り義務）",
+"消費者（リサイクル料金・収集運搬料金の負担）"
+],
+"action_items": [
+{
+"title": "【製造業者】リサイクル率目標の達成",
+"description": "1. 法定リサイクル率の達成（エアコン82%以上、テレビ74%以上、冷蔵庫・冷凍庫70%以上、洗濯機・衣類乾燥機90%以上）\\n2. フロン類の適正回収・破壊\\n3. 指定引取場所の設置・公表\\n4. リサイクル料金の設定・公表\\n5. 年次報告（再商品化等実施状況）の提出",
+"deadline": "継続的",
+"priority": "high"
+},
+{
+"title": "【小売業者】引取り義務の履行",
+"description": "1. 販売した製品、または買い替え時の同種製品の引取り\\n2. 製造業者等への適正な引渡し\\n3. リサイクル券の管理\\n4. 消費者へのリサイクル料金・収集運搬料金の説明",
+"deadline": "継続的",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2001-04-01",
+"event_type": "effective",
+"description": "法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "経産省 家電リサイクル",
+"url": "https://www.meti.go.jp/policy/it_policy/kaden_recycle/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2001-04-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_foodloss",
+"name": "食品ロス削減推進法",
+"regulation_category": "waste",
+"industry_categories": [
+"food"
+],
+"region_categories": [
+"japan"
+],
+"summary": "令和元年10月1日施行。国、地方公共団体、事業者、消費者の責務を明らかにし、食品ロスの削減を国民運動として総合的に推進。事業者には食品ロス削減について積極的に取り組む努力義務を課す。",
+"applicable_entities": [
+"食品関連事業者（食品の製造、加工、卸売、小売、外食事業者）",
+"全事業者（努力義務）"
+],
+"action_items": [
+{
+"title": "食品ロス削減の取組実施",
+"description": "1. 納品期限の緩和（3分の1ルールの見直し）\\n2. 賞味期限の年月表示化（大括り化）\\n3. フードバンクへの食品提供\\n4. 食べ残し持ち帰りの促進\\n5. 需要予測精度の向上\\n6. 適正な発注・在庫管理\\n7. 消費者への啓発活動（てまえどり等）",
+"deadline": "継続的",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2019-10-01",
+"event_type": "effective",
+"description": "法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "消費者庁 食品ロス削減",
+"url": "https://www.caa.go.jp/policies/policy/consumer_policy/information/food_loss/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2019-10-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_container_packaging",
+"name": "容器包装リサイクル法",
+"regulation_category": "waste",
+"industry_categories": [
+"plastic",
+"food",
+"chemical"
+],
+"region_categories": [
+"japan"
+],
+"summary": "容器・包装を利用・製造・輸入する事業者（特定事業者）に再商品化義務を課す。対象はガラス製容器、PETボトル、紙製容器包装、プラスチック製容器包装の4種類。小規模事業者は適用除外。",
+"applicable_entities": [
+"特定事業者（容器包装を利用・製造・輸入する事業者、小規模事業者を除く）",
+"容器包装多量利用事業者（年次報告義務）"
+],
+"action_items": [
+{
+"title": "再商品化義務の履行",
+"description": "1. 指定法人（日本容器包装リサイクル協会）への委託契約締結\\n2. 再商品化委託料の支払い\\n3. 容器包装の帳簿作成・5年間保存\\n4. 年次報告（容器包装多量利用事業者、毎年6月末まで）\\n5. 容器包装の軽量化・薄肉化等による排出抑制",
+"deadline": "継続的",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "1997-04-01",
+"event_type": "effective",
+"description": "法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [
+{
+"date": "2024-04-01",
+"title": "再商品化義務の対象拡大検討",
+"description": "プラスチック製容器包装の再商品化義務が強化される見込み。事業者の負担金増加の可能性。",
+"severity": "medium",
+"url": "https://www.env.go.jp/recycle/yoki/"
+}
+],
+"source_references": [
+{
+"title": "環境省 容器包装リサイクル",
+"url": "https://www.env.go.jp/recycle/yoki/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "1997-04-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_prtr",
+"name": "PRTR法（化学物質排出把握管理促進法）",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"japan"
+],
+"summary": "第一種指定化学物質（515物質、うち特定第一種23物質）の環境への排出量・移動量の把握と届出を義務付け。事業者による化学物質の自主的な管理の改善を促進。",
+"applicable_entities": [
+"指定業種（24業種）を営む事業者",
+"従業員21人以上",
+"第一種指定化学物質を年間1トン以上取扱い（特定第一種は0.5トン以上）"
+],
+"action_items": [
+{
+"title": "年次排出量届出",
+"description": "1. 対象事業者の要件確認：\n   - 常時使用従業員数21人以上\n   - 対象業種（製造業、電気業等24業種）\n   - 対象物質を年間1トン以上取扱い（特定物質は0.5トン）\n2. 年間取扱量の算出：\n   - 製造量 + 使用量 - 製品としての出荷量\n3. 排出量・移動量の算定：\n   - 大気への排出、公共用水域への排出、土壌への排出\n   - 廃棄物としての移動、下水道への移動\n4. 届出書を作成し、毎年6月30日までに都道府県経由で国へ提出\n5. 届出内容を社内で3年間保管",
+"deadline": "毎年6月30日",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2001-04-01",
+"event_type": "effective",
+"description": "法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [
+{
+"date": "2023-04-01",
+"title": "対象化学物質の見直し",
+"description": "PRTR対象物質が462物質に更新。新規追加・削除物質を確認し、届出対象の見直しが必要。",
+"severity": "medium",
+"url": "https://www.meti.go.jp/policy/chemical_management/law/prtr/prtr.html"
+}
+],
+"source_references": [
+{
+"title": "経産省 PRTR",
+"url": "https://www.meti.go.jp/policy/chemical_management/law/prtr/prtr.html",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2023-04-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_tsca",
+"name": "米国 TSCA（有害物質規制法）",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"us",
+"global"
+],
+"summary": "米国で製造・輸入される化学物質の規制。新規化学物質はEPA届出が必要（PMN）。",
+"applicable_entities": [
+"米国向け化学物質輸出事業者"
+],
+"action_items": [
+{
+"title": "新規化学物質届出（PMN）",
+"description": "製造・輸入の90日前に届出",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "1976-10-11",
+"event_type": "effective",
+"description": "TSCA施行",
+"is_past": true
+},
+{
+"date": "2016-06-22",
+"event_type": "amendment",
+"description": "TSCA改正",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [
+{
+"date": "2024-01-01",
+"title": "リスク評価対象物質の追加",
+"description": "EPAが優先評価化学物質リストを更新。新規届出（PMN）の審査期間が延長される傾向。",
+"severity": "medium",
+"url": "https://www.epa.gov/assessing-and-managing-chemicals-under-tsca"
+}
+],
+"source_references": [
+{
+"title": "EPA TSCA",
+"url": "https://www.epa.gov/assessing-and-managing-chemicals-under-tsca",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2016-06-22",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_prop65",
+"name": "カリフォルニア州 Prop 65",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical",
+"food"
+],
+"region_categories": [
+"us"
+],
+"summary": "発がん性物質等約900物質について警告表示義務。カリフォルニア州で販売する製品が対象。",
+"applicable_entities": [
+"カリフォルニア州で製品販売する事業者"
+],
+"action_items": [
+{
+"title": "警告表示対応",
+"description": "対象物質含有製品への警告ラベル貼付",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "1986-11-04",
+"event_type": "effective",
+"description": "Prop 65施行",
+"is_past": true
+}
+],
+"current_status": "施行中・継続的更新",
+"updates": [
+{
+"date": "2024-12-01",
+"title": "警告対象物質リストの更新",
+"description": "約900物質が対象。2024年に複数の化学物質が新規追加され、警告表示要件が拡大。",
+"severity": "high",
+"url": "https://oehha.ca.gov/proposition-65"
+}
+],
+"source_references": [
+{
+"title": "CA Prop 65公式",
+"url": "https://oehha.ca.gov/proposition-65",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_cafe",
+"name": "米国 CAFE基準（燃費規制）",
+"regulation_category": "carbon",
+"industry_categories": [
+"automotive"
+],
+"region_categories": [
+"us",
+"global"
+],
+"summary": "乗用車とライトトラックの平均燃費基準。2026年モデルイヤーから段階的に強化。",
+"applicable_entities": [
+"米国で自動車を販売する事業者"
+],
+"action_items": [
+{
+"title": "CO2排出量の測定・報告",
+"description": "1. 温室効果ガス排出量の算定範囲を決定（Scope1, 2, 3）\n2. 活動量データの収集：\n   - Scope1：燃料使用量、工程からの排出\n   - Scope2：電力・熱の購入量\n   - Scope3：原材料調達、製品輸送、廃棄物処理等\n3. 排出係数の適用（環境省公表値、電力会社排出係数）\n4. 算定結果の第三者検証（ISO 14064-3）\n5. 当局への報告（温対法、省エネ法）\n6. 削減目標の設定とアクションプラン策定",
+"deadline": "年次",
+"priority": "high"
+},
+{
+"title": "【素材メーカー】LCAデータ提供",
+"description": "製品のライフサイクルCO2排出量データを顧客へ提供。Scope3算定への協力。",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "1975-01-01",
+"event_type": "effective",
+"description": "CAFE基準施行",
+"is_past": true
+}
+],
+"current_status": "施行中・継続的強化",
+"updates": [],
+"source_references": [
+{
+"title": "NHTSA CAFE",
+"url": "https://www.nhtsa.gov/laws-regulations/corporate-average-fuel-economy",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-06-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_dodd_frank",
+"name": "米国 Dodd-Frank法（紛争鉱物）",
+"regulation_category": "environment",
+"industry_categories": [
+"semiconductor",
+"automotive"
+],
+"region_categories": [
+"us",
+"global"
+],
+"summary": "コンゴ民主共和国等の紛争地域産の3TG（錫・タンタル・タングステン・金）使用に関する開示義務。",
+"applicable_entities": [
+"米国上場企業"
+],
+"action_items": [
+{
+"title": "紛争鉱物報告（Form SD）",
+"description": "SECへ年次報告",
+"deadline": "毎年5月31日",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2013-01-31",
+"event_type": "effective",
+"description": "紛争鉱物開示規則施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "SEC紛争鉱物規則",
+"url": "https://www.sec.gov/spotlight/dodd-frank/speccorpdisclosure.shtml",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2013-01-31",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_rcra",
+"name": "米国 RCRA（資源保全回収法）",
+"regulation_category": "waste",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"us"
+],
+"summary": "有害廃棄物の管理規制。発生から処分まで追跡（cradle to grave）。",
+"applicable_entities": [
+"有害廃棄物排出事業者"
+],
+"action_items": [
+{
+"title": "廃棄物の適正処理",
+"description": "1. 産業廃棄物の種類を特定（20種類）\n2. 廃棄物処理業者と委託契約を締結（許可証の確認必須）\n3. マニフェスト（管理票）を交付：\n   - 電子マニフェストまたは紙マニフェスト\n   - 廃棄物の種類、数量、処分方法を記載\n4. マニフェストの返送確認（処分終了後）\n5. 帳簿への記載と5年間保管\n6. 都道府県への報告（産廃多量排出事業者の場合）",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "1976-10-21",
+"event_type": "effective",
+"description": "RCRA施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "EPA RCRA",
+"url": "https://www.epa.gov/rcra",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "1976-10-21",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_energy_star",
+"name": "米国 ENERGY STAR",
+"regulation_category": "energy",
+"industry_categories": [
+"semiconductor"
+],
+"region_categories": [
+"us",
+"global"
+],
+"summary": "省エネ製品認証プログラム。家電・IT機器等の省エネ基準。",
+"applicable_entities": [
+"米国向け電気製品輸出事業者"
+],
+"action_items": [
+{
+"title": "エネルギー使用量の報告",
+"description": "年間エネルギー使用量の集計と当局への定期報告。",
+"deadline": "年次",
+"priority": "high"
+},
+{
+"title": "省エネ目標の設定・達成",
+"description": "1. 過去5年間のエネルギー消費原単位を算出\n2. 年平均1%以上の改善目標を設定\n3. 省エネ施策の検討：\n   - 設備更新（高効率ボイラー、インバーター、LED照明）\n   - 運用改善（稼働時間最適化、蒸気ロス削減）\n   - 再生可能エネルギー導入\n4. 中長期計画書の作成（5年計画）\n5. ベンチマーク指標の目標達成（該当業種の場合）\n6. 年次での進捗確認と計画見直し",
+"deadline": null,
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "1992-01-01",
+"event_type": "effective",
+"description": "ENERGY STAR開始",
+"is_past": true
+}
+],
+"current_status": "実施中",
+"updates": [],
+"source_references": [
+{
+"title": "ENERGY STAR",
+"url": "https://www.energystar.gov/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_reach",
+"name": "中国版REACH（MEE令第12号）",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"china",
+"global"
+],
+"summary": "新規化学物質の環境管理登記。中国で化学物質を製造・輸入する際の届出・評価義務。",
+"applicable_entities": [
+"中国向け化学物質輸出事業者"
+],
+"action_items": [
+{
+"title": "新規化学物質登記",
+"description": "製造・輸入前の登記申請",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2010-10-15",
+"event_type": "effective",
+"description": "MEE令第12号施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "中国MEE",
+"url": "https://www.mee.gov.cn/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2021-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_rohs",
+"name": "中国RoHS",
+"regulation_category": "environment",
+"industry_categories": [
+"semiconductor"
+],
+"region_categories": [
+"china",
+"global"
+],
+"summary": "電器電子製品における有害物質使用制限。鉛、水銀、カドミウム等の含有表示義務。",
+"applicable_entities": [
+"中国向け電気電子製品輸出事業者",
+"電子材料メーカー（含有表示義務）"
+],
+"action_items": [
+{
+"title": "【素材メーカー】顧客への含有情報提供",
+"description": "【素材メーカーが発行すべき書類】\n1. 不使用証明書（Non-Use Certificate）の作成：\n   - 対象10物質（鉛、水銀、カドミウム、六価クロム、PBB、PBDE、DEHP、BBP、DBP、DIBP）\n   - 各物質の含有濃度（ppm）を記載\n   - 分析方法（XRF、ICP-MS等）と検出限界を明記\n2. 第三者分析結果の添付（SGS、TÜV等の試験所）\n3. 適用除外項目の該当有無を記載\n4. 有効期限と更新ルールを明記（通常1年間有効）\n5. 顧客の要求仕様書に従ったフォーマットで作成\n6. 製品含有化学物質情報（chemSHERPA-CI）も併せて提供",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2016-07-01",
+"event_type": "effective",
+"description": "管理弁法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "中国工信部RoHS",
+"url": "https://www.miit.gov.cn/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2016-07-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_nev",
+"name": "中国 NEV政策（新エネ車）",
+"regulation_category": "carbon",
+"industry_categories": [
+"automotive"
+],
+"region_categories": [
+"china",
+"global"
+],
+"summary": "新エネルギー車（EV・PHEV・FCV）の生産・販売比率目標。2024年以降NEV比率40%以上義務化。",
+"applicable_entities": [
+"中国で自動車を販売する事業者"
+],
+"action_items": [
+{
+"title": "CO2排出量の測定・報告",
+"description": "1. 温室効果ガス排出量の算定範囲を決定（Scope1, 2, 3）\n2. 活動量データの収集：\n   - Scope1：燃料使用量、工程からの排出\n   - Scope2：電力・熱の購入量\n   - Scope3：原材料調達、製品輸送、廃棄物処理等\n3. 排出係数の適用（環境省公表値、電力会社排出係数）\n4. 算定結果の第三者検証（ISO 14064-3）\n5. 当局への報告（温対法、省エネ法）\n6. 削減目標の設定とアクションプラン策定",
+"deadline": "年次",
+"priority": "high"
+},
+{
+"title": "【素材メーカー】LCAデータ提供",
+"description": "製品のライフサイクルCO2排出量データを顧客へ提供。Scope3算定への協力。",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2024-01-01",
+"event_type": "effective",
+"description": "NEV比率40%義務化",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [
+{
+"date": "2024-01-01",
+"title": "NEV比率40%義務化開始",
+"description": "2024年から新エネルギー車（EV・PHEV・FCV）の生産・販売比率40%以上が義務化。従来比大幅引き上げ。",
+"severity": "high",
+"url": "https://www.miit.gov.cn/"
+}
+],
+"source_references": [
+{
+"title": "中国工信部NEV",
+"url": "https://www.miit.gov.cn/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_circular_economy",
+"name": "中国 循環経済促進法",
+"regulation_category": "waste",
+"industry_categories": [
+"plastic",
+"chemical"
+],
+"region_categories": [
+"china"
+],
+"summary": "資源の循環利用促進。再生資源利用、廃棄物削減を推進。",
+"applicable_entities": [
+"中国国内製造事業者"
+],
+"action_items": [
+{
+"title": "廃棄物の適正処理",
+"description": "1. 産業廃棄物の種類を特定（20種類）\n2. 廃棄物処理業者と委託契約を締結（許可証の確認必須）\n3. マニフェスト（管理票）を交付：\n   - 電子マニフェストまたは紙マニフェスト\n   - 廃棄物の種類、数量、処分方法を記載\n4. マニフェストの返送確認（処分終了後）\n5. 帳簿への記載と5年間保管\n6. 都道府県への報告（産廃多量排出事業者の場合）",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2009-01-01",
+"event_type": "effective",
+"description": "法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "中国全人代",
+"url": "http://www.npc.gov.cn/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2009-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_plastic_ban",
+"name": "中国 プラスチック汚染対策",
+"regulation_category": "waste",
+"industry_categories": [
+"plastic"
+],
+"region_categories": [
+"china"
+],
+"summary": "使い捨てプラスチック製品の段階的禁止。レジ袋、ストロー、食器等が対象。",
+"applicable_entities": [
+"プラスチック製品製造・販売事業者"
+],
+"action_items": [
+{
+"title": "廃棄物の適正処理",
+"description": "1. 産業廃棄物の種類を特定（20種類）\n2. 廃棄物処理業者と委託契約を締結（許可証の確認必須）\n3. マニフェスト（管理票）を交付：\n   - 電子マニフェストまたは紙マニフェスト\n   - 廃棄物の種類、数量、処分方法を記載\n4. マニフェストの返送確認（処分終了後）\n5. 帳簿への記載と5年間保管\n6. 都道府県への報告（産廃多量排出事業者の場合）",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2020-01-19",
+"event_type": "announced",
+"description": "政策発表",
+"is_past": true
+},
+{
+"date": "2025-12-31",
+"event_type": "effective",
+"description": "段階的禁止完了目標",
+"is_past": false
+}
+],
+"current_status": "段階的実施中",
+"updates": [
+{
+"date": "2025-12-31",
+"title": "プラスチック禁止が段階的に拡大",
+"description": "使い捨てプラスチック製品の禁止範囲が拡大。レジ袋、ストロー、食器の代替品への切り替えが加速。",
+"severity": "medium",
+"url": "https://www.ndrc.gov.cn/"
+}
+],
+"source_references": [
+{
+"title": "中国NDRC",
+"url": "https://www.ndrc.gov.cn/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2020-01-19",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_energy_conservation",
+"name": "中国 省エネルギー法",
+"regulation_category": "energy",
+"industry_categories": [
+"automotive",
+"semiconductor"
+],
+"region_categories": [
+"china"
+],
+"summary": "エネルギー多消費企業に省エネ目標設定義務。エネルギー管理責任者の選任義務。",
+"applicable_entities": [
+"中国国内エネルギー多消費事業者"
+],
+"action_items": [
+{
+"title": "エネルギー使用量の報告",
+"description": "年間エネルギー使用量の集計と当局への定期報告。",
+"deadline": "年次",
+"priority": "high"
+},
+{
+"title": "省エネ目標の設定・達成",
+"description": "1. 過去5年間のエネルギー消費原単位を算出\n2. 年平均1%以上の改善目標を設定\n3. 省エネ施策の検討：\n   - 設備更新（高効率ボイラー、インバーター、LED照明）\n   - 運用改善（稼働時間最適化、蒸気ロス削減）\n   - 再生可能エネルギー導入\n4. 中長期計画書の作成（5年計画）\n5. ベンチマーク指標の目標達成（該当業種の場合）\n6. 年次での進捗確認と計画見直し",
+"deadline": null,
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2008-04-01",
+"event_type": "effective",
+"description": "改正法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "中国全人代",
+"url": "http://www.npc.gov.cn/",
+"source_type": "official",
+"accessed_date": "2026-02-17"
+}
+],
+"last_updated": "2008-04-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_clp",
+"name": "EU CLP規則（分類・表示・包装）",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "化学物質・混合物の分類・表示・包装に関する規則。危険有害性の統一分類とラベル表示義務。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "規制要件の遵守",
+"description": "該当する環境基準・規制要件を遵守。定期報告。",
+"deadline": null,
+"priority": "medium"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_weee",
+"name": "EU WEEE指令（廃電気電子機器）",
+"regulation_category": "waste",
+"industry_categories": [
+"semiconductor"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "電気電子機器廃棄物の回収・リサイクル義務。製造者に拡大生産者責任を課す。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "回収・リサイクル目標の達成",
+"description": "1. 対象製品カテゴリーのリサイクル率目標を確認\n2. 拡大生産者責任（EPR）スキームへの参加：\n   - 指定法人（日本容器包装リサイクル協会等）との契約\n   - 再商品化委託料の支払い\n3. 製品設計でのリサイクル配慮：\n   - 単一素材化、分解容易設計\n   - リサイクルマークの表示\n4. 回収システムの構築（自主回収または指定法人委託）\n5. 年次報告：販売量、回収量、リサイクル率",
+"deadline": null,
+"priority": "medium"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_pops",
+"name": "EU POPs規則",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "残留性有機汚染物質（POPs）の製造・使用・輸出入を禁止・制限。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "規制要件の遵守",
+"description": "該当する環境基準・規制要件を遵守。定期報告。",
+"deadline": null,
+"priority": "medium"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_epa_air",
+"name": "米国 EPA大気排出規制",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical",
+"automotive"
+],
+"region_categories": [
+"us"
+],
+"summary": "大気汚染物質の排出基準。VOC、NOx、SOx等の規制。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "排出基準の遵守",
+"description": "1. 排出施設（ボイラー、焼却炉、乾燥炉等）を特定\n2. 規制対象物質と排出基準値を確認：\n   - ばい煙：SOx、NOx、ばいじん\n   - VOC：トルエン、キシレン等\n3. 排ガス測定を実施（年2回以上）\n4. 基準超過時の対策：燃焼条件の最適化、脱硫装置・脱硝装置の設置\n5. 測定結果を記録し、都道府県へ報告\n6. 排出施設の構造変更時は事前届出",
+"deadline": null,
+"priority": "high"
+},
+{
+"title": "定期測定・報告",
+"description": "排出濃度の定期測定と当局への報告。",
+"deadline": "年次",
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_epa_water",
+"name": "米国 EPA水質規制",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"us"
+],
+"summary": "水質汚濁防止法（CWA）による排水基準。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "排水基準の遵守",
+"description": "1. 排水処理施設を特定（工場排水、生活排水）\n2. 規制項目と基準値を確認：\n   - 有害物質：カドミウム、鉛、六価クロム、水銀等\n   - 生活環境項目：BOD、COD、SS、窒素、リン\n3. 定期測定を実施（月1回以上）\n4. 排水処理設備の維持管理：pH調整、凝集沈殿、活性汚泥処理\n5. 測定結果を記録簿に記載し、3年間保管\n6. 基準超過時は速やかに都道府県へ報告",
+"deadline": null,
+"priority": "high"
+},
+{
+"title": "排水処理設備の維持管理",
+"description": "1. 排水処理施設を特定（工場排水、生活排水）\n2. 規制項目と基準値を確認：\n   - 有害物質：カドミウム、鉛、六価クロム、水銀等\n   - 生活環境項目：BOD、COD、SS、窒素、リン\n3. 定期測定を実施（月1回以上）\n4. 排水処理設備の維持管理：pH調整、凝集沈殿、活性汚泥処理\n5. 測定結果を記録簿に記載し、3年間保管\n6. 基準超過時は速やかに都道府県へ報告",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_cercla",
+"name": "米国 CERCLA（スーパーファンド法）",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"us"
+],
+"summary": "有害物質汚染サイトの浄化責任。Superfund浄化プログラム。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "規制要件の遵守",
+"description": "該当する環境基準・規制要件を遵守。定期報告。",
+"deadline": null,
+"priority": "medium"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_carb",
+"name": "米国 CARB（カリフォルニア大気資源局）",
+"regulation_category": "carbon",
+"industry_categories": [
+"automotive"
+],
+"region_categories": [
+"us"
+],
+"summary": "カリフォルニア州の独自排出基準。ZEV規制。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "CO2排出量の測定・報告",
+"description": "1. 温室効果ガス排出量の算定範囲を決定（Scope1, 2, 3）\n2. 活動量データの収集：\n   - Scope1：燃料使用量、工程からの排出\n   - Scope2：電力・熱の購入量\n   - Scope3：原材料調達、製品輸送、廃棄物処理等\n3. 排出係数の適用（環境省公表値、電力会社排出係数）\n4. 算定結果の第三者検証（ISO 14064-3）\n5. 当局への報告（温対法、省エネ法）\n6. 削減目標の設定とアクションプラン策定",
+"deadline": "年次",
+"priority": "high"
+},
+{
+"title": "【素材メーカー】LCAデータ提供",
+"description": "製品のライフサイクルCO2排出量データを顧客へ提供。Scope3算定への協力。",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_state_pfas",
+"name": "米国 州PFAS規制",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"us"
+],
+"summary": "複数州でPFAS含有製品の販売規制。報告義務。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "規制要件の遵守",
+"description": "該当する環境基準・規制要件を遵守。定期報告。",
+"deadline": null,
+"priority": "medium"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_env_protection",
+"name": "中国 環境保護法",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"china"
+],
+"summary": "環境保護の基本法。企業の環境責任、罰則強化。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "規制要件の遵守",
+"description": "該当する環境基準・規制要件を遵守。定期報告。",
+"deadline": null,
+"priority": "medium"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_soil",
+"name": "中国 土壌汚染防止法",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"china"
+],
+"summary": "土壌汚染の予防・リスク管理・修復責任。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "土壌汚染調査",
+"description": "1. 対象施設の確認（有害物質使用特定施設）\n2. 調査契機の確認：\n   - 特定施設の廃止時\n   - 3,000㎡以上の土地の形質変更時\n   - 都道府県知事からの命令時\n3. 指定調査機関に依頼して土壌汚染状況調査を実施\n4. 基準超過の場合、要措置区域または形質変更時要届出区域に指定\n5. 汚染除去等の措置を実施（掘削除去、原位置浄化、封じ込め等）\n6. 措置完了後、都道府県へ報告",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_water",
+"name": "中国 水質汚染防止法",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"china"
+],
+"summary": "排水基準、水質保全区域の管理。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "排水基準の遵守",
+"description": "1. 排水処理施設を特定（工場排水、生活排水）\n2. 規制項目と基準値を確認：\n   - 有害物質：カドミウム、鉛、六価クロム、水銀等\n   - 生活環境項目：BOD、COD、SS、窒素、リン\n3. 定期測定を実施（月1回以上）\n4. 排水処理設備の維持管理：pH調整、凝集沈殿、活性汚泥処理\n5. 測定結果を記録簿に記載し、3年間保管\n6. 基準超過時は速やかに都道府県へ報告",
+"deadline": null,
+"priority": "high"
+},
+{
+"title": "排水処理設備の維持管理",
+"description": "1. 排水処理施設を特定（工場排水、生活排水）\n2. 規制項目と基準値を確認：\n   - 有害物質：カドミウム、鉛、六価クロム、水銀等\n   - 生活環境項目：BOD、COD、SS、窒素、リン\n3. 定期測定を実施（月1回以上）\n4. 排水処理設備の維持管理：pH調整、凝集沈殿、活性汚泥処理\n5. 測定結果を記録簿に記載し、3年間保管\n6. 基準超過時は速やかに都道府県へ報告",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_air",
+"name": "中国 大気汚染防止法",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"chemical"
+],
+"region_categories": [
+"china"
+],
+"summary": "大気汚染物質の排出規制。重点地域の管理強化。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "排出基準の遵守",
+"description": "1. 排出施設（ボイラー、焼却炉、乾燥炉等）を特定\n2. 規制対象物質と排出基準値を確認：\n   - ばい煙：SOx、NOx、ばいじん\n   - VOC：トルエン、キシレン等\n3. 排ガス測定を実施（年2回以上）\n4. 基準超過時の対策：燃焼条件の最適化、脱硫装置・脱硝装置の設置\n5. 測定結果を記録し、都道府県へ報告\n6. 排出施設の構造変更時は事前届出",
+"deadline": null,
+"priority": "high"
+},
+{
+"title": "定期測定・報告",
+"description": "排出濃度の定期測定と当局への報告。",
+"deadline": "年次",
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_cn_food_waste",
+"name": "中国 反食品浪費法",
+"regulation_category": "waste",
+"industry_categories": [
+"food"
+],
+"region_categories": [
+"china"
+],
+"summary": "食品ロス削減義務。飲食業の浪費防止措置。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "廃棄物の適正処理",
+"description": "1. 産業廃棄物の種類を特定（20種類）\n2. 廃棄物処理業者と委託契約を締結（許可証の確認必須）\n3. マニフェスト（管理票）を交付：\n   - 電子マニフェストまたは紙マニフェスト\n   - 廃棄物の種類、数量、処分方法を記載\n4. マニフェストの返送確認（処分終了後）\n5. 帳簿への記載と5年間保管\n6. 都道府県への報告（産廃多量排出事業者の場合）",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_air_pollution",
+"name": "日本 大気汚染防止法",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical",
+"automotive"
+],
+"region_categories": [
+"japan"
+],
+"summary": "ばい煙、VOC、粉じん等の排出規制。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "排出基準の遵守",
+"description": "1. 排出施設（ボイラー、焼却炉、乾燥炉等）を特定\n2. 規制対象物質と排出基準値を確認：\n   - ばい煙：SOx、NOx、ばいじん\n   - VOC：トルエン、キシレン等\n3. 排ガス測定を実施（年2回以上）\n4. 基準超過時の対策：燃焼条件の最適化、脱硫装置・脱硝装置の設置\n5. 測定結果を記録し、都道府県へ報告\n6. 排出施設の構造変更時は事前届出",
+"deadline": null,
+"priority": "high"
+},
+{
+"title": "定期測定・報告",
+"description": "排出濃度の定期測定と当局への報告。",
+"deadline": "年次",
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_water_pollution",
+"name": "日本 水質汚濁防止法",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"japan"
+],
+"summary": "工場排水の水質基準、有害物質の排出規制。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "排水基準の遵守",
+"description": "1. 排水処理施設を特定（工場排水、生活排水）\n2. 規制項目と基準値を確認：\n   - 有害物質：カドミウム、鉛、六価クロム、水銀等\n   - 生活環境項目：BOD、COD、SS、窒素、リン\n3. 定期測定を実施（月1回以上）\n4. 排水処理設備の維持管理：pH調整、凝集沈殿、活性汚泥処理\n5. 測定結果を記録簿に記載し、3年間保管\n6. 基準超過時は速やかに都道府県へ報告",
+"deadline": null,
+"priority": "high"
+},
+{
+"title": "排水処理設備の維持管理",
+"description": "1. 排水処理施設を特定（工場排水、生活排水）\n2. 規制項目と基準値を確認：\n   - 有害物質：カドミウム、鉛、六価クロム、水銀等\n   - 生活環境項目：BOD、COD、SS、窒素、リン\n3. 定期測定を実施（月1回以上）\n4. 排水処理設備の維持管理：pH調整、凝集沈殿、活性汚泥処理\n5. 測定結果を記録簿に記載し、3年間保管\n6. 基準超過時は速やかに都道府県へ報告",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_waste_management",
+"name": "日本 廃棄物処理法",
+"regulation_category": "waste",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"japan"
+],
+"summary": "産業廃棄物の適正処理、マニフェスト制度。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "廃棄物の適正処理",
+"description": "1. 産業廃棄物の種類を特定（20種類）\n2. 廃棄物処理業者と委託契約を締結（許可証の確認必須）\n3. マニフェスト（管理票）を交付：\n   - 電子マニフェストまたは紙マニフェスト\n   - 廃棄物の種類、数量、処分方法を記載\n4. マニフェストの返送確認（処分終了後）\n5. 帳簿への記載と5年間保管\n6. 都道府県への報告（産廃多量排出事業者の場合）",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_soil",
+"name": "日本 土壌汚染対策法",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical"
+],
+"region_categories": [
+"japan"
+],
+"summary": "土壌汚染の調査・報告義務、浄化措置。",
+"applicable_entities": [
+"該当事業者"
+],
+"action_items": [
+{
+"title": "土壌汚染調査",
+"description": "1. 対象施設の確認（有害物質使用特定施設）\n2. 調査契機の確認：\n   - 特定施設の廃止時\n   - 3,000㎡以上の土地の形質変更時\n   - 都道府県知事からの命令時\n3. 指定調査機関に依頼して土壌汚染状況調査を実施\n4. 基準超過の場合、要措置区域または形質変更時要届出区域に指定\n5. 汚染除去等の措置を実施（掘削除去、原位置浄化、封じ込め等）\n6. 措置完了後、都道府県へ報告",
+"deadline": null,
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "施行中",
+"updates": [],
+"source_references": [],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_uflpa",
+"name": "米国 ウイグル強制労働防止法 (UFLPA)",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"food",
+"semiconductor",
+"chemical"
+],
+"region_categories": [
+"us",
+"global"
+],
+"summary": "新疆ウイグル自治区で製造された製品を強制労働による製品と推定し、原則輸入禁止。輸入者が強制労働でないことを証明する必要あり。特にアパレル、綿製品、ポリシリコン、トマト製品、アルミニウム、PVC等が対象。",
+"applicable_entities": [
+"米国に輸入する全事業者",
+"新疆ウイグル自治区関連のサプライチェーンを持つ企業"
+],
+"action_items": [
+{
+"title": "サプライチェーンデューデリジェンスの実施",
+"description": "1. 新疆ウイグル自治区との関連性を調査（原材料から最終製品まで）\\n2. サプライヤーへの質問票送付と監査実施\\n3. 強制労働でないことを証明する文書・証拠の収集\\n4. 代替サプライヤーの検討と切替え\\n5. CBP（米国税関国境警備局）への輸入申告時に証拠提出",
+"deadline": "継続的",
+"priority": "high"
+},
+{
+"title": "代替サプライヤーの確保と切替え",
+"description": "1. 新疆ウイグル自治区以外の代替調達先をリストアップ\\n2. 代替サプライヤーの監査と評価\\n3. コスト・品質・納期の比較分析\\n4. 段階的な切替え計画の策定\\n5. 既存契約の解約交渉",
+"deadline": "2024-12-31",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2022-06-21",
+"event_type": "effective",
+"description": "UFLPA施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "米国CBP - UFLPA",
+"url": "https://www.cbp.gov/trade/forced-labor/UFLPA",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2022-06-21",
+"auto_update_enabled": true
+},
+{
+"id": "reg_global_rba",
+"name": "RBA 行動規範 (Responsible Business Alliance)",
+"regulation_category": "environment",
+"industry_categories": [
+"semiconductor",
+"automotive"
+],
+"region_categories": [
+"global"
+],
+"summary": "電子機器産業のサプライチェーンにおける労働、安全衛生、環境、倫理、管理システムの基準。会員企業とそのサプライヤーに遵守を求める。環境面では化学物質管理、廃棄物削減、GHG排出量管理等を規定。",
+"applicable_entities": [
+"RBA会員企業",
+"会員企業のサプライヤー"
+],
+"action_items": [
+{
+"title": "RBA行動規範の遵守と自己評価",
+"description": "1. RBA行動規範の要求事項を理解\\n2. 自己評価質問票（SAQ）の実施\\n3. 監査への対応準備（VAP監査）\\n4. 是正措置計画（CAP）の作成と実行\\n5. 継続的改善活動の実施",
+"deadline": "継続的",
+"priority": "high"
+},
+{
+"title": "監査対応とCAP（是正措置計画）の実施",
+"description": "1. VAP（Validated Audit Process）監査の受入準備\\n2. 監査指摘事項の確認と優先順位付け\\n3. 是正措置計画（CAP）の作成\\n4. 根本原因分析と再発防止策の策定\\n5. 是正措置の実施とエビデンス収集\\n6. フォローアップ監査への対応",
+"deadline": "継続的",
+"priority": "high"
+}
+],
+"timeline": [],
+"current_status": "継続適用中",
+"updates": [],
+"source_references": [
+{
+"title": "RBA公式サイト",
+"url": "https://www.responsiblebusiness.org/",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_sfdr",
+"name": "EU サステナブルファイナンス開示規則 (SFDR)",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"food",
+"semiconductor",
+"construction",
+"chemical"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "金融市場参加者と金融アドバイザーに対し、ESG（環境・社会・ガバナンス）情報の開示を義務付け。投資商品をArticle 6（標準）/Article 8（ESG促進）/Article 9（サステナブル投資）に分類。",
+"applicable_entities": [
+"EU域内の金融機関・資産運用会社",
+"投資先となる事業会社（間接的影響）"
+],
+"action_items": [
+{
+"title": "ESG情報開示の準備",
+"description": "1. ESGデータの収集体制構築（GHG排出量、エネルギー使用量、廃棄物等）\\n2. タクソノミー適合性評価（EU Taxonomy Regulation）\\n3. 主要な悪影響指標（PAI）の測定と開示\\n4. 投資家・金融機関への情報提供体制整備",
+"deadline": "継続的",
+"priority": "medium"
+},
+{
+"title": "主要な悪影響指標（PAI）の測定",
+"description": "1. 必須PAI指標14項目のデータ収集体制構築\\n2. GHG排出量（Scope 1/2/3）の算定\\n3. 生物多様性への影響評価\\n4. 水使用量・廃棄物排出量の測定\\n5. 社会指標（人権、労働慣行等）のモニタリング\\n6. 四半期ごとのデータ更新と報告",
+"deadline": "継続的",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2021-03-10",
+"event_type": "effective",
+"description": "SFDR施行（段階的適用）",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "EU委員会 - SFDR",
+"url": "https://finance.ec.europa.eu/sustainable-finance/disclosures_en",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2021-03-10",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_green_claims",
+"name": "EU グリーンクレーム指令 (Green Claims Directive)",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"food",
+"plastic",
+"construction",
+"chemical"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "環境主張（グリーンクレーム）に対して、科学的根拠に基づく立証と第三者検証を義務付け。虚偽・誤解を招く環境主張（グリーンウォッシング）を防止。カーボンニュートラルやエコフレンドリー等の主張が対象。",
+"applicable_entities": [
+"EU域内で環境主張を行う全事業者"
+],
+"action_items": [
+{
+"title": "環境主張の立証と検証",
+"description": "1. 環境主張の根拠となるデータ・計算方法の文書化\\n2. ライフサイクルアセスメント（LCA）の実施\\n3. 第三者検証機関による検証取得\\n4. 環境主張の表示方法の見直し（誤解を招かない表現）\\n5. 検証証明書の保管と開示準備",
+"deadline": "2026年（見込み）",
+"priority": "high"
+},
+{
+"title": "既存の環境主張の見直しと修正",
+"description": "1. 現在使用中の環境主張を全てリストアップ\\n2. 各主張の根拠となるデータの有無を確認\\n3. 誤解を招く表現（グリーンウォッシング）のチェック\\n4. 検証不可能な主張の削除または修正\\n5. マーケティング資料・パッケージの改訂\\n6. 社内承認プロセスの確立",
+"deadline": "2026-06-30",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2024-03-12",
+"event_type": "proposal",
+"description": "EU理事会で政治的合意",
+"is_past": true
+}
+],
+"current_status": "立法手続き中",
+"updates": [],
+"source_references": [
+{
+"title": "EU委員会 - グリーンクレーム指令",
+"url": "https://environment.ec.europa.eu/topics/circular-economy/green-claims_en",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-03-12",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_sec_climate",
+"name": "米国 SEC 気候関連情報開示規則",
+"regulation_category": "carbon",
+"industry_categories": [
+"automotive",
+"semiconductor",
+"construction",
+"chemical"
+],
+"region_categories": [
+"us",
+"global"
+],
+"summary": "SEC登録企業（上場企業）に対し、気候関連リスクとGHG排出量（Scope 1/2）の開示を義務付け。Scope 3は重要性がある場合のみ開示。2024年3月に最終規則公表も訴訟により一時停止中。",
+"applicable_entities": [
+"米国上場企業（Large Accelerated Filer等）"
+],
+"action_items": [
+{
+"title": "気候関連情報開示の準備",
+"description": "1. Scope 1/2のGHG排出量算定体制構築\\n2. 気候関連リスクと機会の特定・評価\\n3. 取締役会・経営陣の監督体制整備\\n4. 第三者保証の準備（段階的義務化）\\n5. 開示様式の準備（Form 10-K等）",
+"deadline": "段階的実施（訴訟により延期中）",
+"priority": "high"
+},
+{
+"title": "気候関連リスクの特定と開示",
+"description": "1. TCFDフレームワークに基づくリスク評価\\n2. 物理的リスク（洪水、干ばつ、海面上昇等）の特定\\n3. 移行リスク（炭素価格、規制変更、技術転換等）の評価\\n4. シナリオ分析の実施（1.5℃/2℃/4℃シナリオ）\\n5. リスク管理戦略の策定\\n6. Form 10-Kへの記載内容準備",
+"deadline": "2025-06-30",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2024-03-06",
+"event_type": "effective",
+"description": "最終規則公表（訴訟により一時停止中）",
+"is_past": true
+}
+],
+"current_status": "訴訟により一時停止中",
+"updates": [],
+"source_references": [
+{
+"title": "SEC - 気候関連開示",
+"url": "https://www.sec.gov/securities-topics/climate-esg",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-03-06",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_nature_restoration",
+"name": "EU 自然再生法 (Nature Restoration Law)",
+"regulation_category": "environment",
+"industry_categories": [
+"construction",
+"food",
+"chemical"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "劣化した生態系の再生目標を設定。加盟国は2030年までに劣化地域の20%、2050年までに90%を再生。都市緑地、森林、河川、湿地、海洋生態系等が対象。事業者の土地利用に影響。",
+"applicable_entities": [
+"EU加盟国",
+"土地・森林を所有・利用する事業者",
+"インフラ開発事業者"
+],
+"action_items": [
+{
+"title": "生態系への影響評価と再生計画",
+"description": "1. 事業活動が生態系に与える影響の評価\\n2. 生物多様性への配慮（ノーネットロス、ネットゲイン）\\n3. 自然再生プロジェクトへの参画検討\\n4. 土地利用計画の見直し\\n5. 自然資本会計の導入検討",
+"deadline": "2030年（20%再生目標）",
+"priority": "medium"
+},
+{
+"title": "自然資本への依存度・影響度評価",
+"description": "1. 事業活動が依存する生態系サービスの特定\\n2. TNFDのLEAPアプローチによる評価\\n3. 生物多様性ホットスポットとの重複確認\\n4. 水資源・森林資源への依存度定量化\\n5. バリューチェーン全体の自然資本リスク評価\\n6. 自然関連リスクの財務的影響分析",
+"deadline": "2025-12-31",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2024-08-18",
+"event_type": "effective",
+"description": "自然再生法発効",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "EU委員会 - 自然再生法",
+"url": "https://environment.ec.europa.eu/topics/nature-and-biodiversity/nature-restoration-law_en",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-08-18",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_ssbj",
+"name": "日本 SSBJ基準 (サステナビリティ開示基準)",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"semiconductor",
+"construction",
+"chemical"
+],
+"region_categories": [
+"japan"
+],
+"summary": "サステナビリティ基準委員会（SSBJ）による日本版サステナビリティ開示基準。ISSB基準（S1/S2）をベースに日本の実情を考慮。上場企業に段階的に義務化予定。気候変動（S2）から先行適用。",
+"applicable_entities": [
+"上場企業（プライム市場から段階的適用予定）"
+],
+"action_items": [
+{
+"title": "サステナビリティ情報開示の準備",
+"description": "1. ISSB基準（S1/S2）の要求事項を理解\\n2. 気候関連財務情報（S2）の開示準備（Scope 1/2/3）\\n3. ガバナンス・戦略・リスク管理・指標と目標の開示\\n4. 有価証券報告書へのサステナビリティ情報記載\\n5. 第三者保証の準備",
+"deadline": "段階的義務化（2027年以降見込み）",
+"priority": "high"
+},
+{
+"title": "Scope 3排出量の算定",
+"description": "1. バリューチェーン全体の排出源を特定（上流・下流）\\n2. カテゴリー1-15の該当項目を選定\\n3. 一次データ収集（主要サプライヤーへの質問票）\\n4. 二次データ活用（排出原単位データベース）\\n5. 算定結果の精度評価と改善計画\\n6. 第三者保証の取得準備",
+"deadline": "2026-12-31",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2024-03-28",
+"event_type": "proposal",
+"description": "SSBJ基準公開草案公表",
+"is_past": true
+}
+],
+"current_status": "最終化予定",
+"updates": [],
+"source_references": [
+{
+"title": "SSBJ公式サイト",
+"url": "https://www.asb.or.jp/jp/ssbj/",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-03-28",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_fgas",
+"name": "EU Fガス規則 (フッ素系ガス規制)",
+"regulation_category": "carbon",
+"industry_categories": [
+"automotive",
+"semiconductor",
+"construction"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "フッ素系温室効果ガス（HFC等）の段階的削減を義務付け。2050年までにほぼゼロへ。冷媒、発泡剤、半導体製造ガス等が対象。代替物質への転換が必要。",
+"applicable_entities": [
+"Fガスを使用・製造・販売する事業者",
+"空調・冷凍機器メーカー",
+"半導体製造事業者"
+],
+"action_items": [
+{
+"title": "代替物質への転換計画",
+"description": "1. 現在使用中のFガスの種類と使用量を把握\\n2. 代替物質（低GWP冷媒、自然冷媒等）の検討\\n3. 設備・製造工程の変更計画策定\\n4. Fガス排出量の報告義務対応\\n5. 技術者認証の取得",
+"deadline": "段階的削減（2050年ゼロ目標）",
+"priority": "high"
+},
+{
+"title": "Fガス排出量の報告と記録管理",
+"description": "1. 使用中のFガスの種類と数量を記録\\n2. 漏洩検査の実施（定期点検義務）\\n3. 充填・回収作業の記録保管\\n4. 認証技術者による作業実施\\n5. 年次報告書の作成と提出\\n6. 機器廃棄時のガス回収証明書取得",
+"deadline": "継続的",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2024-03-11",
+"event_type": "effective",
+"description": "改正Fガス規則発効",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "EU委員会 - Fガス規則",
+"url": "https://climate.ec.europa.eu/eu-action/fluorinated-greenhouse-gases_en",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-03-11",
+"auto_update_enabled": true
+},
+{
+"id": "reg_global_tnfd",
+"name": "TNFD (自然関連財務情報開示タスクフォース)",
+"regulation_category": "environment",
+"industry_categories": [
+"food",
+"construction",
+"chemical"
+],
+"region_categories": [
+"global"
+],
+"summary": "自然資本・生物多様性に関するリスクと機会の開示フレームワーク（任意）。TCFD（気候）と同様の枠組みで、LEAP（発見・診断・評価・準備）アプローチを採用。",
+"applicable_entities": [
+"自主的にTNFD開示を行う企業（任意）",
+"自然依存度・影響度の高い企業"
+],
+"action_items": [
+{
+"title": "TNFD開示の検討と準備",
+"description": "1. 自然関連のリスクと機会の特定（LEAPアプローチ）\\n2. 自然資本への依存度・影響度の評価\\n3. 生物多様性への影響測定（SBTN等の手法）\\n4. 開示内容の決定（ガバナンス・戦略・リスク管理・指標と目標）\\n5. ステークホルダーへの開示",
+"deadline": "任意",
+"priority": "medium"
+},
+{
+"title": "自然関連の機会の特定と戦略策定",
+"description": "1. ネイチャーポジティブなビジネス機会の探索\\n2. 生態系再生プロジェクトへの投資検討\\n3. 自然由来の原材料の持続可能な調達\\n4. 生物多様性配慮型製品・サービスの開発\\n5. 自然資本会計の導入\\n6. ステークホルダーとの協働計画",
+"deadline": "任意",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2023-09-18",
+"event_type": "proposal",
+"description": "TNFD最終版公表",
+"is_past": true
+}
+],
+"current_status": "任意適用",
+"updates": [],
+"source_references": [
+{
+"title": "TNFD公式サイト",
+"url": "https://tnfd.global/",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2023-09-18",
+"auto_update_enabled": true
+},
+{
+"id": "reg_global_sbti_flag",
+"name": "SBTi FLAG (Forest, Land and Agriculture) 指針",
+"regulation_category": "carbon",
+"industry_categories": [
+"food",
+"construction"
+],
+"region_categories": [
+"global"
+],
+"summary": "森林・土地・農業セクターの企業向けSBT（Science Based Targets）設定ガイダンス。土地利用変化からのGHG排出、森林減少、農業由来の排出に対する削減目標設定方法を提供。",
+"applicable_entities": [
+"食品・農業・林業・紙パルプ企業",
+"SBTiコミットメント企業"
+],
+"action_items": [
+{
+"title": "FLAG目標の設定とSBTi承認取得",
+"description": "1. Scope 1/2/3排出量のうち、FLAG関連排出を特定\\n2. FLAG排出量の算定（土地利用変化、農業生産等）\\n3. SBTi FLAGガイダンスに基づく削減目標設定\\n4. 目標達成に向けたロードマップ策定\\n5. SBTiへの目標提出と承認取得",
+"deadline": "任意",
+"priority": "medium"
+},
+{
+"title": "土地利用変化の監視と森林減少ゼロの達成",
+"description": "1. サプライチェーン内の土地利用状況マッピング\\n2. 森林減少リスクの高い地域の特定\\n3. 森林減少ゼロコミットメントの設定\\n4. サプライヤーへの森林保護要求\\n5. 衛星画像等による森林モニタリング\\n6. 認証制度（FSC、RSPO等）の活用",
+"deadline": "2030-12-31",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2022-09-22",
+"event_type": "proposal",
+"description": "SBTi FLAGガイダンス公表",
+"is_past": true
+}
+],
+"current_status": "任意適用",
+"updates": [],
+"source_references": [
+{
+"title": "SBTi - FLAG Guidance",
+"url": "https://sciencebasedtargets.org/sectors/forest-land-and-agriculture",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2022-09-22",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_epbd",
+"name": "EU 建築物省エネ性能指令 (EPBD) 改正",
+"regulation_category": "energy",
+"industry_categories": [
+"construction"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "2030年までに新築建築物をゼロエミッション建築物（ZEB）に、既存建築物の段階的改修を義務化。エネルギー性能証明書（EPC）の更新、太陽光発電設置義務等を含む。",
+"applicable_entities": [
+"EU域内の建築物所有者",
+"建設事業者",
+"不動産デベロッパー"
+],
+"action_items": [
+{
+"title": "建築物の省エネ改修計画",
+"description": "1. 既存建築物のエネルギー性能評価\\n2. 改修計画の策定（断熱、窓、空調システム等）\\n3. 太陽光発電設置の検討\\n4. エネルギー性能証明書（EPC）の取得・更新\\n5. 段階的改修スケジュールの策定",
+"deadline": "2030年（新築ZEB）、2033年（既存改修開始）",
+"priority": "high"
+},
+{
+"title": "ゼロエミッション建築物（ZEB）への対応",
+"description": "1. 新築建築物のZEB設計基準確認\\n2. オンサイト再エネ設備の導入計画\\n3. 高効率設備（ヒートポンプ等）の採用\\n4. 建築物エネルギー管理システム（BEMS）の導入\\n5. 化石燃料ボイラーの段階的廃止計画\\n6. EPC（エネルギー性能証明書）A評価の取得",
+"deadline": "2030-01-01",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2024-04-12",
+"event_type": "effective",
+"description": "改正EPBD採択",
+"is_past": true
+}
+],
+"current_status": "加盟国での国内法化中",
+"updates": [],
+"source_references": [
+{
+"title": "EU委員会 - EPBD",
+"url": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficient-buildings/energy-performance-buildings-directive_en",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-04-12",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_microplastics",
+"name": "EU 意図的に添加されたマイクロプラスチックの制限",
+"regulation_category": "waste",
+"industry_categories": [
+"plastic",
+"chemical"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "REACH規則の下で、意図的に添加されたマイクロプラスチックの販売と使用を制限。化粧品、洗剤、農業資材、スポーツ用人工芝等が対象。段階的に禁止措置を実施。",
+"applicable_entities": [
+"マイクロプラスチックを使用する製品の製造・輸入事業者"
+],
+"action_items": [
+{
+"title": "マイクロプラスチック使用製品の特定と代替",
+"description": "1. 製品中のマイクロプラスチック含有状況を調査\\n2. 規制対象となる製品の特定\\n3. 代替素材・技術の検討と開発\\n4. 製品処方の変更\\n5. 段階的廃止スケジュールの策定",
+"deadline": "段階的実施（2023-2027年）",
+"priority": "high"
+},
+{
+"title": "製品処方変更と代替素材の開発",
+"description": "1. 対象製品の洗い出し（化粧品、洗剤、農業資材等）\\n2. マイクロプラスチック含有量の測定\\n3. 代替素材の技術的評価（生分解性ポリマー等）\\n4. 処方変更後の製品性能試験\\n5. 規制適合の確認と文書化\\n6. 顧客・取引先への情報提供",
+"deadline": "2027-10-17",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2023-10-17",
+"event_type": "effective",
+"description": "マイクロプラスチック制限発効",
+"is_past": true
+}
+],
+"current_status": "段階的実施中",
+"updates": [],
+"source_references": [
+{
+"title": "ECHA - マイクロプラスチック制限",
+"url": "https://echa.europa.eu/hot-topics/microplastics",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2023-10-17",
+"auto_update_enabled": true
+},
+{
+"id": "reg_global_plastic_treaty",
+"name": "国際プラスチック条約 (交渉中)",
+"regulation_category": "waste",
+"industry_categories": [
+"plastic",
+"chemical",
+"food"
+],
+"region_categories": [
+"global"
+],
+"summary": "プラスチック汚染に関する法的拘束力のある国際条約（交渉中）。プラスチック生産削減、リサイクル、廃棄物管理、有害化学物質規制等を包含。2024年内の合意を目指すも交渉継続中。",
+"applicable_entities": [
+"条約批准国の全プラスチック関連事業者（交渉成立後）"
+],
+"action_items": [
+{
+"title": "条約交渉の動向監視と準備",
+"description": "1. 国際プラスチック条約交渉会合（INC）の動向監視\\n2. 想定される規制内容の把握（生産上限、リサイクル率等）\\n3. 自社への影響評価\\n4. 対応計画の検討（生産削減、代替素材、リサイクル）",
+"deadline": "交渉成立後",
+"priority": "medium"
+},
+{
+"title": "プラスチック生産削減とリサイクル率向上",
+"description": "1. 現在のプラスチック使用量・廃棄量を把握\\n2. バージンプラスチック使用削減目標の設定\\n3. 再生プラスチック使用率の向上計画\\n4. 製品設計の見直し（リサイクル容易設計）\\n5. ケミカルリサイクル技術の導入検討\\n6. サーキュラーエコノミー型ビジネスモデルへの転換",
+"deadline": "条約発効後",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2024-11-25",
+"event_type": "proposal",
+"description": "INC-5（第5回交渉会合）実施も合意至らず",
+"is_past": true
+}
+],
+"current_status": "交渉中",
+"updates": [],
+"source_references": [
+{
+"title": "UNEP - プラスチック汚染条約",
+"url": "https://www.unep.org/inc-plastic-pollution",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-11-25",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_uwwtd",
+"name": "EU 欧州都市排水処理指令（UWWTD）改正",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical",
+"food"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "2024年12月採択。15万人口当量以上の処理場に第四次処理（マイクロポリューション除去）を義務付け。医薬品・化粧品メーカーに拡大生産者責任（EPR）として処理コストの最低80%負担を要求。2045年までに段階的実施。",
+"applicable_entities": [
+"EU域内で医薬品を上市する製造業者・輸入業者・販売業者",
+"EU域内で化粧品を上市する製造業者・輸入業者・販売業者",
+"都市排水処理施設運営者"
+],
+"action_items": [
+{
+"title": "EPR義務への対応準備",
+"description": "1. EU域内での医薬品・化粧品の上市数量を把握\\n2. 含有物質の年間総量を算定（1トン未満は免除）\\n3. 生分解性または微小汚染物質非生成の証明準備\\n4. 加盟国ごとのEPR制度実施状況の監視\\n5. コスト負担額の試算と予算確保\\n6. 業界団体との連携・情報共有",
+"deadline": "2028-12-31",
+"priority": "high"
+},
+{
+"title": "製品処方の見直しと代替物質の検討",
+"description": "1. マイクロポリューションを生成する成分の特定\\n2. 生分解性の高い代替物質の研究開発\\n3. 処方変更による製品性能への影響評価\\n4. 規制当局への事前相談\\n5. 新処方製品の市場投入計画",
+"deadline": "2027-12-31",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2024-12-12",
+"event_type": "effective",
+"description": "改正UWWTD公布",
+"is_past": true
+},
+{
+"date": "2027-07-31",
+"event_type": "deadline",
+"description": "加盟国の国内法化期限",
+"is_past": false
+},
+{
+"date": "2028-12-31",
+"event_type": "deadline",
+"description": "EPR義務適用開始",
+"is_past": false
+},
+{
+"date": "2045-12-31",
+"event_type": "deadline",
+"description": "第四次処理完全実施期限",
+"is_past": false
+}
+],
+"current_status": "公布済み（国内法化待ち）",
+"updates": [],
+"source_references": [
+{
+"title": "EU委員会 - UWWTD",
+"url": "https://environment.ec.europa.eu/topics/water/urban-waste-water-treatment_en",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-12-12",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_taxonomy",
+"name": "EU タクソノミー（環境的に持続可能な経済活動の分類）",
+"regulation_category": "environment",
+"industry_categories": [
+"automotive",
+"construction",
+"chemical",
+"energy"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "環境的に持続可能な経済活動を6つの環境目的別に定義する分類体系。大企業・上場企業・金融機関は、売上高・資本的支出・事業費のタクソノミー適合割合を開示義務。気候変動緩和・適応が先行実施、4つの環境目的は段階的追加。",
+"applicable_entities": [
+"EU域内の大企業（従業員500人超）",
+"上場企業",
+"金融機関・資産運用会社"
+],
+"action_items": [
+{
+"title": "タクソノミー適合性評価",
+"description": "1. 自社の経済活動をタクソノミーの活動リストと照合\\n2. 実質的貢献基準（SC）の充足確認\\n3. 重大な危害を及ぼさない基準（DNSH）の評価\\n4. 最低限のセーフガード（人権・労働）の確認\\n5. 売上高・CapEx・OpExのタクソノミー適合割合算定\\n6. 非財務報告書への記載",
+"deadline": "2025-12-31",
+"priority": "high"
+},
+{
+"title": "タクソノミー適合性向上のための投資計画",
+"description": "1. 現状のタクソノミー適合割合の分析\\n2. 適合割合向上のための投資機会特定\\n3. グリーン事業への資本配分計画\\n4. 既存事業のグリーン化（移行活動）\\n5. 中長期的なタクソノミー適合目標設定",
+"deadline": "継続的",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2020-07-12",
+"event_type": "effective",
+"description": "タクソノミー規則発効",
+"is_past": true
+},
+{
+"date": "2022-01-01",
+"event_type": "effective",
+"description": "気候変動緩和・適応の開示開始",
+"is_past": true
+}
+],
+"current_status": "施行中（段階的拡大）",
+"updates": [],
+"source_references": [
+{
+"title": "EU委員会 - Taxonomy",
+"url": "https://finance.ec.europa.eu/sustainable-finance/tools-and-standards/eu-taxonomy-sustainable-activities_en",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2022-01-01",
+"auto_update_enabled": true
+},
+{
+"id": "reg_eu_water_reuse",
+"name": "EU 水再利用規則（Water Reuse Regulation）",
+"regulation_category": "environment",
+"industry_categories": [
+"food",
+"construction"
+],
+"region_categories": [
+"eu",
+"global"
+],
+"summary": "農業灌漑用の再生水の最低水質要件と監視基準を設定。再生水の安全な利用促進により水不足に対応。水資源管理計画への統合を加盟国に要求。",
+"applicable_entities": [
+"再生水を生産する事業者",
+"再生水を農業灌漑に使用する事業者",
+"EU加盟国の水資源管理当局"
+],
+"action_items": [
+{
+"title": "再生水の水質管理と監視",
+"description": "1. 再生水の用途に応じた水質クラス（A～D）の確認\\n2. 微生物学的パラメータ（大腸菌等）の測定\\n3. リスク管理計画の策定\\n4. 定期的な水質モニタリング実施\\n5. 水質基準逸脱時の対応手順確立\\n6. 記録の保管と報告",
+"deadline": "継続的",
+"priority": "high"
+},
+{
+"title": "再生水利用の拡大計画",
+"description": "1. 地域の水不足状況の評価\\n2. 再生水利用の経済性分析\\n3. 処理施設の能力評価と増強計画\\n4. 農業生産者との協議と合意形成\\n5. 配水インフラの整備\\n6. ステークホルダーへの啓発活動",
+"deadline": "継続的",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2020-06-25",
+"event_type": "effective",
+"description": "水再利用規則発効",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "EU委員会 - Water Reuse",
+"url": "https://environment.ec.europa.eu/topics/water/water-reuse_en",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2020-06-25",
+"auto_update_enabled": true
+},
+{
+"id": "reg_us_epa_pfas_npdwr",
+"name": "米国 EPA PFAS国家一次飲料水規則（NPDWR）",
+"regulation_category": "environment",
+"industry_categories": [
+"chemical",
+"food"
+],
+"region_categories": [
+"us",
+"global"
+],
+"summary": "PFOA、PFOS等6種類のPFASに対する飲料水中の最大汚染レベル（MCL）を設定。公共水道システムに監視と報告を義務付け。基準超過時には浄水処理または水源変更が必要。2024年4月最終規則公表。",
+"applicable_entities": [
+"米国の公共水道システム",
+"PFASを製造・使用する事業者",
+"PFAS汚染サイトの責任者"
+],
+"action_items": [
+{
+"title": "飲料水中のPFAS測定と報告",
+"description": "1. 対象6種類のPFAS（PFOA、PFOS等）の測定\\n2. 初期モニタリング（3年間）の実施\\n3. MCL超過の有無を確認\\n4. 州当局および一般市民への通知\\n5. 超過時の浄水処理計画策定\\n6. 継続的モニタリングと報告",
+"deadline": "2027-2029年（段階的）",
+"priority": "high"
+},
+{
+"title": "PFAS低減技術の導入",
+"description": "1. 利用可能な浄水技術の評価（活性炭、イオン交換、膜ろ過等）\\n2. 費用対効果分析\\n3. 浄水処理施設の設計・建設\\n4. 代替水源の確保検討\\n5. 処理後の廃棄物管理\\n6. 技術導入後の効果検証",
+"deadline": "2029-01-01",
+"priority": "high"
+}
+],
+"timeline": [
+{
+"date": "2024-04-10",
+"event_type": "effective",
+"description": "PFAS NPDWR最終規則公表",
+"is_past": true
+},
+{
+"date": "2027-01-01",
+"event_type": "deadline",
+"description": "初期モニタリング開始",
+"is_past": false
+},
+{
+"date": "2029-01-01",
+"event_type": "deadline",
+"description": "MCL遵守期限",
+"is_past": false
+}
+],
+"current_status": "公表済み（実施準備中）",
+"updates": [],
+"source_references": [
+{
+"title": "EPA - PFAS NPDWR",
+"url": "https://www.epa.gov/sdwa/and-polyfluoroalkyl-substances-pfas",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2024-04-10",
+"auto_update_enabled": true
+},
+{
+"id": "reg_jp_sewerage_law",
+"name": "日本 下水道法改正（資源化の推進）",
+"regulation_category": "waste",
+"industry_categories": [
+"construction",
+"chemical"
+],
+"region_categories": [
+"japan"
+],
+"summary": "下水汚泥の肥料・燃料等への資源化促進、下水処理水の再利用推進。地方公共団体に資源化計画策定を努力義務化。カーボンニュートラル・循環型社会形成に貢献。",
+"applicable_entities": [
+"下水道管理者（地方公共団体）",
+"下水処理場運営事業者",
+"下水汚泥利用事業者"
+],
+"action_items": [
+{
+"title": "下水汚泥の資源化計画策定",
+"description": "1. 現状の下水汚泥発生量・処分方法を把握\\n2. 資源化の可能性評価（肥料、バイオマス燃料、建設資材等）\\n3. 資源化目標の設定\\n4. 必要な施設・設備の整備計画\\n5. 資源化製品の需要先確保\\n6. 計画の策定と公表",
+"deadline": "継続的",
+"priority": "medium"
+},
+{
+"title": "下水処理水の再利用促進",
+"description": "1. 再利用可能な用途の特定（工業用水、農業用水、修景用水等）\\n2. 必要な水質レベルの確認\\n3. 追加処理設備の検討\\n4. 配水インフラ整備\\n5. 利用者との協定締結\\n6. 再利用量の拡大と報告",
+"deadline": "継続的",
+"priority": "medium"
+}
+],
+"timeline": [
+{
+"date": "2022-05-01",
+"event_type": "effective",
+"description": "改正下水道法施行",
+"is_past": true
+}
+],
+"current_status": "施行中",
+"updates": [],
+"source_references": [
+{
+"title": "国土交通省 - 下水道法",
+"url": "https://www.mlit.go.jp/mizukokudo/sewerage/mizukokudo_sewerage_tk_000284.html",
+"source_type": "official",
+"accessed_date": "2026-02-19"
+}
+],
+"last_updated": "2022-05-01",
+"auto_update_enabled": true
+}
+];
+        }
+
+        // 自動更新機能（5分ごとにチェック）
+        setInterval(async () => {
+            try {
+                const response = await fetch('backend/data/regulations.json?t=' + Date.now());
+                if (response.ok) {
+                    const data = await response.json();
+                    if (JSON.stringify(data.regulations) !== JSON.stringify(regulationsData)) {
+                        console.log('✓ 新しいデータを検出しました。更新します...');
+                        regulationsData = data.regulations;
+            
+                        renderRegulations();
+                    }
+                }
+            } catch (error) {
+                console.log('自動更新チェック失敗（オフラインモード）');
+            }
+        }, 5 * 60 * 1000); // 5分
+
+        // 初期化実行
+        init();
+    </script>
+</body>
+</html>
